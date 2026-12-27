@@ -50,7 +50,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "BA172",
@@ -67,7 +66,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "BU101",
@@ -85,7 +83,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "CB1B3",
@@ -104,7 +101,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS105",
@@ -123,7 +119,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS142",
@@ -141,7 +136,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS193",
@@ -160,7 +154,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "CB2A3",
@@ -179,7 +172,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "CB223",
@@ -199,7 +191,6 @@
         "CB2A3"
       ],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "CB234",
@@ -219,7 +210,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "CB242",
@@ -237,7 +227,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS284",
@@ -256,7 +245,6 @@
       "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "BUA1",
@@ -273,7 +261,6 @@
       "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "BUA2",
@@ -290,7 +277,6 @@
       "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "BUA3",
@@ -307,7 +293,6 @@
       "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "BUA4",
@@ -324,7 +309,6 @@
       "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "BUA5",
@@ -341,7 +325,6 @@
       "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "BUA6",
@@ -358,7 +341,6 @@
       "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "BUA7",
@@ -375,7 +357,6 @@
       "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "BUA8",
@@ -392,7 +373,6 @@
       "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "BUA9",
@@ -409,7 +389,6 @@
       "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "BUB1",
@@ -426,7 +405,6 @@
       "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "BUB2",
@@ -443,7 +421,6 @@
       "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "BUB3",
@@ -460,7 +437,6 @@
       "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "BUB4",
@@ -477,7 +453,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "BA372",
@@ -494,7 +469,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "CB3A4",
@@ -515,7 +489,6 @@
         "CB3A4"
       ],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "CB334",
@@ -537,7 +510,6 @@
         "CB334"
       ],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "CB342",
@@ -556,7 +528,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS304",
@@ -575,7 +546,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS323",
@@ -594,7 +564,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "CB4A4",
@@ -613,7 +582,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "CB434",
@@ -635,7 +603,6 @@
         "CB434"
       ],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "CB442",
@@ -654,7 +621,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS453",
@@ -673,7 +639,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS474",
@@ -690,7 +655,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS482",
@@ -709,7 +673,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS543",
@@ -726,7 +689,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS405",
@@ -745,7 +707,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": 60,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS503",
@@ -764,7 +725,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS512",
@@ -783,7 +743,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS553",
@@ -802,7 +761,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS634",
@@ -823,7 +781,6 @@
         "IS634"
       ],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS773",
@@ -842,7 +799,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "CB4A3",
@@ -861,7 +817,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS184",
@@ -880,7 +835,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS614",
@@ -899,7 +853,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS623",
@@ -918,7 +871,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS644",
@@ -937,7 +889,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS653",
@@ -956,7 +907,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS692",
@@ -975,7 +925,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS714",
@@ -994,7 +943,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS723",
@@ -1014,7 +962,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS734",
@@ -1033,7 +980,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS753",
@@ -1052,7 +998,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS784",
@@ -1071,7 +1016,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS053",
@@ -1090,7 +1034,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS823",
@@ -1109,7 +1052,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS842",
@@ -1128,7 +1070,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS845",
@@ -1147,7 +1088,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS884",
@@ -1166,7 +1106,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS893",
@@ -1185,7 +1124,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS873",
@@ -1204,7 +1142,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS924",
@@ -1223,7 +1160,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS953",
@@ -1242,7 +1178,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS962",
@@ -1261,7 +1196,6 @@
       "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS9A3",
@@ -1278,7 +1212,6 @@
       "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS9B3",
@@ -1295,7 +1228,6 @@
       "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS9C3",
@@ -1312,7 +1244,6 @@
       "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS9D3",
@@ -1329,7 +1260,6 @@
       "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS943",
@@ -1346,7 +1276,6 @@
       "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS923",
@@ -1365,7 +1294,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS023",
@@ -1384,7 +1312,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS031",
@@ -1403,7 +1330,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS066",
@@ -1420,7 +1346,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS073",
@@ -1439,7 +1364,6 @@
       "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS0A3",
@@ -1456,7 +1380,6 @@
       "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS0B3",
@@ -1473,7 +1396,6 @@
       "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS0C3",
@@ -1490,7 +1412,6 @@
       "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS0D3",
@@ -1507,7 +1428,6 @@
       "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS042",
@@ -1526,7 +1446,6 @@
       "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
-      "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {
         "utp_code": "IS013",

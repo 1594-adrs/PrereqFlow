@@ -8,9 +8,7 @@ class TestSemesterOffered(unittest.TestCase):
         odd = Course.from_dict({"code": "A", "name": "A", "semester_offered": "odd"})
         even = Course.from_dict({"code": "B", "name": "B", "semester_offered": "even"})
         both = Course.from_dict({"code": "C", "name": "C", "semester_offered": None})
-        self.assertEqual([odd.is_offered_in_semester(s) for s in (1, 2, 3)], [True, False, True])
-        self.assertEqual([even.is_offered_in_semester(s) for s in (1, 2, 3)], [False, True, False])
-        self.assertTrue(all(both.is_offered_in_semester(s) for s in (1, 2, 3)))
+        self.assertEqual([c.semester_offered for c in (odd, even, both)], [[1], [2], None])
 
     def test_parity_string_in_constructor(self):
         course = Course(code="A", name="A", semester_offered="EVEN")

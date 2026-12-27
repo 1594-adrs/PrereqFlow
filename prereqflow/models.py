@@ -67,7 +67,6 @@ class Course:
         co_requisites: Conjunto de códigos de cursos que deben tomarse
             simultáneamente. Al agregar el curso a un PrereqGraph pasa a
             ser el mismo conjunto que guarda el grafo.
-        difficulty: Nivel de dificultad estimado (1.0 por defecto).
         semester_offered: Semestres en que se ofrece el curso. Acepta
             'odd', 'even' o una lista; se normaliza a lista ([1] impar,
             [2] par). None = todos los semestres.
@@ -82,7 +81,6 @@ class Course:
     min_completed_credits: Optional[int] = None
     required: bool = True
     co_requisites: Set[str] = field(default_factory=set)
-    difficulty: float = 1.0
     semester_offered: Optional[List[int]] = None
     metadata: Dict[str, object] = field(default_factory=dict)
 
@@ -106,32 +104,9 @@ class Course:
             "required": self.required,
             "co_requisites": sorted(self.co_requisites),
             "min_completed_credits": self.min_completed_credits,
-            "difficulty": self.difficulty,
             "semester_offered": self.semester_offered,
             "metadata": self.metadata,
         }
-
-    def is_offered_in_semester(self, semester: int) -> bool:
-        """Determina si el curso se ofrece en un semestre específico.
-
-        Si el curso no tiene restricción de oferta (semester_offered es
-        None), se considera disponible en cualquier semestre. Si la
-        oferta está restringida a semestres 1 y/o 2, se normaliza el
-        semestre consultado a 1 (impar) o 2 (par).
-
-        Args:
-            semester: Número de semestre a consultar (1-indexed).
-
-        Returns:
-            True si el curso se ofrece en el semestre indicado.
-        """
-        if self.semester_offered is None:
-            return True
-        offered_semesters = set(self.semester_offered)
-        if offered_semesters.issubset({1, 2}):
-            normalized = 2 if semester % 2 == 0 else 1
-            return normalized in offered_semesters
-        return semester in offered_semesters
 
     @staticmethod
     def from_dict(data: Dict[str, object]) -> "Course":
@@ -156,7 +131,6 @@ class Course:
             required=bool(data.get("required", True)),
             co_requisites=set(data.get("co_requisites", [])),
             min_completed_credits=(int(data.get("min_completed_credits")) if data.get("min_completed_credits") is not None else None),
-            difficulty=float(data.get("difficulty", 1.0)),
             semester_offered=data.get("semester_offered"),
             metadata=dict(data.get("metadata", {})),
         )
