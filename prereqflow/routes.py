@@ -167,17 +167,33 @@ def _fits(earliest, latest, load, terms, credit_cap: int, total: int) -> bool:
     return True
 
 
-def _schedule(problem: Problem, order: Sequence[int], credit_cap: int, danger_cap: float) -> Tuple[int, ...]:
+def _links(problem: Problem) -> Tuple[List[int], List[List[int]]]:
+    """Por grupo, cuántos otros exige y cuáles lo exigen."""
+    owner = {c: g for g, group in enumerate(problem.groups) for c in group}
+    before = [{owner[p] for c in group for p in problem.prerequisites[c]} for group in problem.groups]
+    after: List[List[int]] = [[] for _ in before]
+    for g, sources in enumerate(before):
+        for source in sources:
+            after[source].append(g)
+    return [len(sources) for sources in before], after
+
+
+def _schedule(
+    problem: Problem, order: Sequence[int], credit_cap: int, danger_cap: float, links: Tuple[List[int], List[List[int]]]
+) -> Tuple[int, ...]:
     """Ubica cada grupo en el primer semestre donde cabe, en el orden dado."""
+    missing, after = list(links[0]), links[1]
+    rank = {g: position for position, g in enumerate(order)}
     planned = [0] * len(problem.codes)
     credits = [sum(problem.credits[c] for c in group) for group in problem.groups]
     danger = [sum(problem.credits[c] * problem.failure[c] for c in group) for group in problem.groups]
     earned, semester, idle = problem.earned, 0, 0
-    pending = list(order)
-    while pending:
+    left = len(order)
+    ready = [g for g in order if not missing[g]]
+    while left:
         semester += 1
-        load, exposed, waiting = 0, 0.0, []
-        for g in pending:
+        load, exposed, waiting, placed = 0, 0.0, [], []
+        for g in ready:
             group = problem.groups[g]
             if (
                 load + credits[g] <= credit_cap
@@ -185,25 +201,32 @@ def _schedule(problem: Problem, order: Sequence[int], credit_cap: int, danger_ca
                 and all(
                     problem.offered[c][semester % 2]
                     and earned >= problem.minimum_credits[c]
-                    and all(0 < planned[p] < semester for p in problem.prerequisites[c])
                     for c in group
                 )
             ):
+                placed.append(g)
                 load += credits[g]
                 exposed += danger[g]
                 for c in group:
                     planned[c] = semester
             else:
                 waiting.append(g)
-        idle = idle + 1 if len(waiting) == len(pending) else 0
+        idle = 0 if placed else idle + 1
         if idle == 2:
-            names = ", ".join(problem.codes[c] for g in waiting[:4] for c in problem.groups[g])
+            stuck = [g for g in order if not planned[problem.groups[g][0]]]
+            names = ", ".join(problem.codes[c] for g in stuck[:4] for c in problem.groups[g])
             raise ValueError(
                 f"No hay forma de llegar a {names}: exigen más créditos aprobados de los que puedes reunir antes."
                 + (OTHER_ELECTIVES if problem.slots else "")
             )
         earned += load
-        pending = waiting
+        left -= len(placed)
+        for g in placed:
+            for follower in after[g]:
+                missing[follower] -= 1
+                if not missing[follower]:
+                    waiting.append(follower)
+        ready = sorted(waiting, key=rank.__getitem__)
     return tuple(planned)
 
 
@@ -243,15 +266,15 @@ def _candidates(problem: Problem, credit_cap: int, minimum: int, luck: np.ndarra
     credits = np.array(problem.credits)
     danger = credits * np.array(problem.failure)
     units = np.arange(len(credits))
-    orders = _orders(problem)
-    found = {_schedule(problem, order, credit_cap, math.inf) for order in orders}
+    orders, links = _orders(problem), _links(problem)
+    found = {_schedule(problem, order, credit_cap, math.inf, links) for order in orders}
     generator = random.Random(0)
     for _ in range(RANDOM_ORDERS):
         if min(max(planned) for planned in found) == minimum:
             break
         noise = {g: problem.tail[problem.groups[g][0]] + 2 * generator.random() for g in problem.priority}
         order = sorted(problem.priority, key=lambda g: -noise[g] - sum(credits[c] for c in problem.groups[g]) / 6)
-        found.add(_schedule(problem, order, credit_cap, math.inf))
+        found.add(_schedule(problem, order, credit_cap, math.inf, links))
     fastest = min(max(planned) for planned in found)
     longest = fastest + min(MAX_EXTRA_SEMESTERS, math.ceil(fastest / 4))
     largest = max(int(credits[list(group)].sum()) for group in problem.groups)
@@ -262,7 +285,7 @@ def _candidates(problem: Problem, credit_cap: int, minimum: int, luck: np.ndarra
                 average = danger.sum() / semesters
                 # Con menos margen, la materia más temida quedaría sola en su semestre.
                 danger_cap = max(1.1 * average, danger.max() + average / 2)
-            found |= {_schedule(problem, order, cap, danger_cap) for order in orders}
+            found |= {_schedule(problem, order, cap, danger_cap, links) for order in orders}
     by_semester = {planned: np.bincount(planned, credits) for planned in sorted(found) if max(planned) <= longest}
     plans = [
         planned for planned, load in by_semester.items()

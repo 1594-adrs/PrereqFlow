@@ -24,9 +24,9 @@ Puedes marcar las materias aprobadas, elegir electivas, editar el plan o subir e
 
 | Ruta | Si apruebas todo | Lo realista | Créditos que repites, en promedio | Semestre más exigente |
 |---|---|---|---|---|
-| Rápida | 9 semestres | 11 o 12 | 26,2 | 63 h por semana |
-| Equilibrada | 10 semestres | 12 o 13 | 23,9 | 57 h por semana |
-| Segura | 11 semestres | 13 o 14 | 21,7 | 51 h por semana |
+| Rápida | 9 semestres | 11 o 12 | 26,7 | 63 h por semana |
+| Equilibrada | 10 semestres | 12 o 13 | 24,4 | 57 h por semana |
+| Segura | 11 semestres | 13 o 14 | 22,1 | 51 h por semana |
 
 Con la Segura repites menos y estudias menos horas por semana, pero la Rápida termina antes de todas formas. La aplicación lo dice en vez de esconderlo.
 
@@ -41,7 +41,7 @@ Con la Segura repites menos y estudias menos horas por semana, pero la Rápida t
 
 1. **Rutas.** Un planificador ubica las materias según la cadena que abren, respetando prerrequisitos, correquisitos, oferta par o impar, créditos mínimos y límite de carga. Una cota inferior del número de semestres demuestra cuándo el resultado es el mínimo.
 2. **Peligro.** Las rutas candidatas se filtran con una simulación corta y las elegidas se simulan 2.401 veces con una semilla fija. La materia que se reprueba se vuelve a cursar y lo demás se reacomoda sin pasar de la carga de la ruta.
-3. **Elección.** La Rápida toma menos semestres. La Segura repite menos créditos. La Equilibrada es el punto medio entre las dos. Si dos coinciden, la aplicación lo dice.
+3. **Elección.** La Rápida toma menos semestres. La Segura es de las que menos créditos repiten. La Equilibrada es el punto medio entre las dos. Si dos coinciden, la aplicación lo dice.
 
 Solo necesita Streamlit y NumPy: no hay solver ni base de datos.
 

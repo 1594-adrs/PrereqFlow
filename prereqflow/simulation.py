@@ -320,9 +320,12 @@ def draw_luck(problem: Problem, runs: int) -> np.ndarray:
     al agotarla: P(E > Σ -ln pᵢ) = Π pᵢ, la probabilidad de reprobar esos
     intentos seguidos aunque p cambie con la carga. Supone fallos
     independientes. La semilla es fija: rutas distintas se comparan con la
-    misma suerte.
+    misma suerte. Cada unidad reparte sus corridas en estratos iguales, así los
+    promedios casi no dependen de la semilla.
     """
-    return np.random.default_rng(SEED).standard_exponential((len(problem.codes), runs), dtype=np.float32)
+    draws = np.random.default_rng(SEED)
+    strata = draws.permuted(np.tile(np.arange(runs), (len(problem.codes), 1)), axis=1)
+    return -np.log((strata + 1 - draws.random(strata.shape)) / runs).astype(np.float32)
 
 
 def check_horizon(semesters: float) -> None:
@@ -416,7 +419,7 @@ def simulate(
     Cada conjunto de corridas es un entero con un bit por corrida, y el cupo
     son varios enteros, uno por cifra binaria: una operación de Python avanza
     todas las corridas a la vez. La suerte se gasta con NumPy solo en quienes
-    reprueban o ya reprobaron esa materia.
+    pueden reprobar.
 
     Args:
         problem: Instancia a simular.
@@ -452,7 +455,7 @@ def simulate(
     unlucky = [_sets(luck > cost[:, n:n + 1]) for n in steps]
     left = luck.copy()
     credits, before = problem.credits, problem.prerequisites
-    waiting, fresh, done, due = [everyone] * count, [everyone] * count, [0] * count, [0] * count
+    waiting, done, due = [everyone] * count, [0] * count, [0] * count
     untouched = everyone
     studied = np.zeros(runs, dtype=np.int32)
     pending = [problem.groups[g] for g in problem.priority]
@@ -500,8 +503,7 @@ def simulate(
             failed = 0
             for runs_there, unlucky_there in zip(reached, unlucky):
                 failed |= runs_there & unlucky_there[c]
-            spends.append(takes & (failed | ~fresh[c]))
-            fresh[c] &= ~takes
+            spends.append(takes & failed)
         if any(spends):
             flags = _flags(spends, runs)
             row, run = np.divmod(np.flatnonzero(flags.view(bool)), runs)  # nonzero en dos dimensiones tarda diez veces más

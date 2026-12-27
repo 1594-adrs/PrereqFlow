@@ -26,9 +26,9 @@ You can mark the courses you have passed, choose electives, edit the curriculum 
 
 | Route | If you pass everything | Realistic | Credits repeated, on average | Busiest semester |
 |---|---|---|---|---|
-| Fast | 9 semesters | 11 or 12 | 26.2 | 63 h per week |
-| Balanced | 10 semesters | 12 or 13 | 23.9 | 57 h per week |
-| Safe | 11 semesters | 13 or 14 | 21.7 | 51 h per week |
+| Fast | 9 semesters | 11 or 12 | 26.7 | 63 h per week |
+| Balanced | 10 semesters | 12 or 13 | 24.4 | 57 h per week |
+| Safe | 11 semesters | 13 or 14 | 22.1 | 51 h per week |
 
 The Safe route repeats less and asks for fewer hours, but the Fast route still finishes earlier. The app says so instead of hiding it.
 
@@ -43,7 +43,7 @@ The Safe route repeats less and asks for fewer hours, but the Fast route still f
 
 1. **Routes.** A list scheduler places courses by the length of the chain they open, respecting prerequisites, co-requisites, odd or even offering, minimum earned credits and the load limit. A lower bound on the number of semesters proves when the result is the minimum.
 2. **Risk.** Candidate routes are screened with a short simulation, and the chosen ones run 2,401 times with a fixed seed. A failed course is taken again and the rest is replanned within the load of the route.
-3. **Choice.** Fast takes the fewest semesters. Safe repeats the fewest credits. Balanced is the compromise between both. When two of them are the same route, the app says so.
+3. **Choice.** Fast takes the fewest semesters. Safe is among those that repeat the fewest credits and, of these, the likeliest to finish on time. Balanced is the compromise between both. When two of them are the same route, the app says so.
 
 It needs only Streamlit and NumPy: there is no solver and no database.
 

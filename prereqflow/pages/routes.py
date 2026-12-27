@@ -9,6 +9,7 @@ from prereqflow.routes import finish_probability
 from prereqflow.style import courses, credits, md, number, percent, realistic, route_shape, semester_name, semesters, span
 
 COLUMNS = 12
+MARGIN = 0.02  # el error de 2.401 simulaciones
 
 
 def _hardest(route, started: bool) -> tuple:
@@ -46,7 +47,7 @@ def _trade(route, routes) -> tuple:
     timing = f"{realistic(route)}, frente a {span(*finish[1])} en {name}."
     limit = _deadline(routes)
     mine, theirs = finish_probability(route, limit), finish_probability(other, limit)
-    if not later and percent(mine) != percent(theirs):
+    if abs(mine - theirs) >= MARGIN and later * (theirs - mine) <= 0:
         later = theirs - mine
         timing = f"{percent(mine)} de probabilidad de lograrlo en {semesters(limit)} o menos, frente a {percent(theirs)} en {name}."
     gains, costs = [], []
@@ -82,6 +83,8 @@ def _meaning(routes) -> str:
     chance = f"de probabilidad de graduarte en {semesters(limit)} o menos"
     if percent(quick) == percent(calm):
         text = f"La Rápida y la Segura te dan lo mismo en tiempo: {percent(quick)} {chance}."
+    elif abs(quick - calm) < MARGIN:
+        text = f"La Rápida y la Segura te dan casi lo mismo en tiempo: {percent(quick)} y {percent(calm)} {chance}."
     elif quick > calm:
         text = f"La Rápida termina antes, aunque tropieces: {percent(quick)} {chance}, frente a {percent(calm)} con la Segura."
     else:

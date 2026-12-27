@@ -543,3 +543,10 @@ def test_a_repeat_without_a_route_is_explained_and_does_not_break_the_page(monke
     monkeypatch.setattr(state, "repeat", fail)
     app = _open("semesters")
     assert not app.exception and "puede pasar de 100 semestres" in app.error[0].value
+
+
+def test_a_difference_within_the_simulation_error_has_no_winner(monkeypatch):
+    fast = replace(FAST, graduation={4: 0.5, 5: 0.303, 6: 0.197}, median_semesters=4, likely_semesters=6)
+    safe = replace(SAFE, graduation={4: 0.49, 5: 0.316, 6: 0.194}, median_semesters=5, likely_semesters=6)
+    text = " ".join(item.value for item in _open_by_hand(monkeypatch, fast, BALANCED, safe).markdown)
+    assert "casi lo mismo en tiempo: 80 % y 81 %" in text and "termina antes" not in text

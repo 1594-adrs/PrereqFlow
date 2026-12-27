@@ -174,6 +174,10 @@ def test_a_forced_repeat_adds_one_semester_and_its_credits():
     assert (repeated == 4 * (finish - 1)).all()
 
 
+def test_luck_covers_every_stratum_so_averages_barely_depend_on_the_seed(problem):
+    assert draw_luck(problem, 2401).mean(axis=1) == pytest.approx(np.ones(6), abs=0.003)
+
+
 def test_attempts_are_geometric_and_repeatable():
     problem = single(0.2)
     luck = draw_luck(problem, 40_000)
@@ -214,3 +218,14 @@ def test_offer_follows_the_calendar_and_not_the_plan_number():
     graph.add_course(Course(code="A", name="A", semester_offered="odd"))
     assert build_problem(graph, (), (), 9, {}, 0.1, True).offered == ((False, True),)
     assert build_problem(graph, (), (), 9, {}, 0.1, False).offered == ((True, False),)
+
+
+def test_a_forced_repeat_reaches_those_who_arrive_later():
+    graph = PrereqGraph()
+    for code in "AB":
+        graph.add_course(Course(code=code, name=code, credits=3))
+    graph.add_prerequisite("B", "A")
+    problem = build_problem(graph, (), (), 9, {}, 0.1, True)
+    luck = np.hstack([luck_for(problem, {"A": attempts}) for attempts in (1, 2)])
+    finish, _ = simulate(problem, column(problem, {"A": 1, "B": 2}), luck, np.array(4), repeat=problem.codes.index("B"))
+    assert finish.tolist() == [3, 4]
