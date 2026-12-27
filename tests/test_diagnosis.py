@@ -62,7 +62,7 @@ def test_order_reports_each_broken_rule():
 
 def test_overload_distinguishes_the_cap_from_the_average():
     graph = plan(("A", 9, 1), ("B", 3, 2), ("C", 6, 3), cap=9)
-    assert messages(graph, "overload") == ["El semestre 1 suma 9 créditos, 3,0 más que el promedio del plan (6,0)."]
+    assert messages(graph, "overload") == ["El semestre 1 suma 9 créditos, 3 más que el promedio del plan (6)."]
     graph = plan(("A", 5, 1), ("B", 5, 1), ("C", 6, 2), cap=8)
     (finding,) = [f for f in diagnose(graph) if f.kind == "overload"]
     assert finding.severity == "error" and "suma 10 créditos y el tope del plan es 8" in finding.message

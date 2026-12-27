@@ -9,7 +9,7 @@ from prereqflow import state
 from prereqflow.pages.document import route_document
 from prereqflow.route_graph import route_graph_html
 from prereqflow.routes import unit_label
-from prereqflow.style import courses, md, notes, number, percent, semester_name, semesters, some_names, span
+from prereqflow.style import courses, md, notes, number, percent, realistic, semester_name, semesters, some_names
 
 
 def _facts(semester, route, weeks: int) -> str:
@@ -58,7 +58,17 @@ def _course_table(graph, semester, choices) -> str:
     return (
         '<div class="pf"><table class="pf-list"><thead><tr><th scope="col">Materia</th>'
         '<th scope="col" class="n">Créditos</th><th scope="col" class="n">Reprobar (supuesto)</th></tr></thead>'
-        f'<tbody>{"".join(rows)}</tbody></table></div>'
+        f'<tbody>{"".join(rows)}</tbody></table>{_load_note(semester, choices)}</div>'
+    )
+
+
+def _load_note(semester, choices) -> str:
+    loaded = choices.loaded_failure(semester.credits)
+    if loaded == str(choices.default_failure):
+        return ""
+    return (
+        f'<p class="pf-soft">Con los {semester.credits} créditos de este semestre, un {choices.default_failure} % sube a {loaded} %. '
+        "La probabilidad de aprobarlo completo y el peligro ya lo cuentan.</p>"
     )
 
 
@@ -96,9 +106,9 @@ def _repeat_message(graph, route, after, code: str) -> str:
     text += f" y se corre {md(some_names(graph, moved))}. " if len(moved) == 1 else (
         f" y se corren {md(some_names(graph, moved))}. " if moved else " y nada más se mueve. "
     )
-    text += (
-        f"**Tu ruta pasa de {planned} a {semesters(now)}.**" if now > planned
-        else f"**Tu ruta no se alarga: cabe en {semesters(planned)}.**"
+    text += "Si apruebas todo lo demás, " + (
+        f"**tu ruta pasa de {planned} a {semesters(now)}.**" if now > planned
+        else f"**tu ruta no se alarga: cabe en {semesters(planned)}.**"
     )
     delay = sum(t * p for t, p in after.graduation.items()) - sum(t * p for t, p in route.graduation.items())
     if delay < 0.05:
@@ -130,7 +140,7 @@ def _render() -> None:
     try:
         route = state.current_route()
     except ValueError as error:
-        st.title("Con estos datos no hay una ruta posible", anchor=False)
+        st.title("No encontramos una ruta con estos datos", anchor=False)
         st.error(md(str(error)))
         st.page_link("prereqflow/pages/routes.py", label="Cambiar créditos y supuestos")
         return
@@ -147,8 +157,8 @@ def _render() -> None:
 
     with st.container(horizontal=True, vertical_alignment="center", gap="medium"):
         st.html(
-            f'<div class="pf pf-context">Ruta {name}: {("te queda " if total == 1 else "te quedan ") if started else ""}{semesters(total)} si apruebas todo, '
-            f"grado probable en {span(route.median_semesters, route.likely_semesters)}</div>",
+            f'<div class="pf pf-context">Ruta {name}: lo realista es terminar en {realistic(route)}{" más" if started else ""}; '
+            f"{total} si apruebas todo</div>",
             width="content",
         )
         st.page_link("prereqflow/pages/routes.py", label="Comparar rutas")
@@ -178,10 +188,10 @@ def _render() -> None:
     st.header("La ruta que te falta" if started else "La ruta completa", anchor=False)
     if started:
         st.markdown("El semestre 1 es el próximo, no el primero de la carrera.")
-    label = state.plan_label()  # la descarga se genera fuera de la sesión
+    label, distributed = state.plan_label(), state.is_distributed()  # la descarga se genera fuera de la sesión
     st.download_button(
         "Descargar la ruta para imprimir",
-        lambda: route_document(graph, route, choices, label, date.today()),
+        lambda: route_document(graph, route, choices, label, date.today(), distributed),
         file_name=f"ruta-{name.lower().replace('á', 'a')}.html", mime="text/html", on_click="ignore",
     )
     st.iframe(

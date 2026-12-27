@@ -1,6 +1,7 @@
 """Programa: con qué plan de estudios trabajas, qué le falta y cómo corregirlo."""
 
 import json
+import re
 from html import escape
 
 import streamlit as st
@@ -189,7 +190,7 @@ def _delete_course(code: str) -> None:
 
 def _editor(graph) -> None:
     st.header("Materias y requisitos", anchor=False)
-    st.markdown("Los cambios crean una copia del plan solo para ti. Descárgala para conservarla.")
+    st.markdown("Los cambios crean una copia del plan. Quien tenga el enlace puede verla. Descárgala para conservarla.")
     with st.container(horizontal=True, vertical_alignment="bottom", gap="small"):
         code = st.selectbox(
             "Materia", sorted(graph.courses, key=lambda item: graph.courses[item].name), key="course_to_edit",
@@ -235,12 +236,17 @@ def _render() -> None:
     st.title(md(graph.program or "Plan sin nombre"), anchor=False)
     _, total, _, target = state.required_units(graph)
     st.markdown(f"{md(state.plan_label())}. Para graduarte: {courses(total)} y {credits(target)}.")
+    if state.is_distributed() and (declared := re.search(r"(\d+) asignaturas / (\d+) créditos", str(graph.source))):
+        st.caption(
+            f"El folleto oficial de 2021 dice {declared[1]} asignaturas y {declared[2]} créditos. Aquí contamos las de la página del plan "
+            "y no sabemos a qué se debe la diferencia: confírmala con el programa."
+        )
     _switcher()
 
     st.header("Diagnóstico del plan", anchor=False)
     st.markdown("Para la institución: qué contradice, qué alarga la carrera y qué falta confirmar.")
     _diagnosis(graph)
-    if links := sources(graph):
+    if links := sources(graph, state.is_distributed()):
         items = "".join(
             f'<li>{escape(name)}: <a href="{escape(url)}" target="_blank" rel="noopener">{escape(url)}</a></li>'
             for name, url in links

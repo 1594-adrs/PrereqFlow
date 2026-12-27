@@ -7,7 +7,7 @@ de cada tarjeta, por los huecos que dejan las demás.
 
 import json
 from html import escape
-from typing import Dict, Iterable, List, Optional, Tuple
+from typing import Dict, Iterable, List, Tuple
 
 from .graph import PrereqGraph
 from .routes import Route, unit_label
@@ -100,7 +100,7 @@ data.edges.forEach(([a,b,t])=>{if(t===2){mate[a].push(b);mate[b].push(a)}else{do
 const make=(tag,parent,cls)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",tag);e.setAttribute("class",cls);parent.append(e);return e};
 const drawn=data.edges.map(e=>{const g=make("g",lines,"t"+e[2]);return[g,make("path",g,"p"),make("path",g,"h")]});
 const more=document.createElement("div");more.className="more";more.setAttribute("aria-hidden","true");
-let pinned=-1,pointer=false,placed=false;
+let pinned=-1,pointer=false;
 
 function reach(i,next){
   const seen=new Set([i]),todo=[i];
@@ -187,14 +187,10 @@ box.addEventListener("keydown",e=>{
   else return;
   e.preventDefault();if(next)next.focus();
 });
-pinned=data.selected;enter(Math.max(0,pinned));show(pinned);
+enter(0);show(-1);
 // Streamlit's own measurement never shrinks the frame, so a rotated phone would keep the tall one.
 const fit=()=>parent.postMessage({type:"streamlit:iframe:setSize",width:innerWidth,height:Math.ceil(document.body.getBoundingClientRect().height)},"*");
-new ResizeObserver(()=>{
-  draw();fit();
-  if(placed||pinned<0||narrow.matches)return;
-  placed=true;box.scrollLeft=cards[pinned].getBoundingClientRect().left-box.getBoundingClientRect().left-box.clientWidth/2;
-}).observe(board);
+new ResizeObserver(()=>{draw();fit()}).observe(board);
 })();
 """
 
@@ -292,7 +288,6 @@ def route_graph_html(
     graph: PrereqGraph,
     route: Route,
     completed: Iterable[str] = (),
-    selected: Optional[str] = None,
     dark: bool = False,
 ) -> str:
     """Documento HTML con la ruta como grafo, para ``st.iframe(..., height="content")``.
@@ -302,7 +297,6 @@ def route_graph_html(
         route: Ruta por dibujar; usa las materias y las claves de cada semestre.
         completed: Materias aprobadas. No se dibujan: se nombran en el
             detalle de las materias que las exigían.
-        selected: Materia resaltada al abrir.
         dark: Paleta oscura.
     """
     columns = [list(semester.courses) for semester in route.semesters]
@@ -327,7 +321,6 @@ def route_graph_html(
         "edges": [(index[a], index[b], kind) for a, b, kind in edges],
         "reasons": reasons,
         "approved": {i: names for i, names in approved.items() if names},
-        "selected": min((i for (_, code), i in index.items() if code == selected), default=-1),
     }
     repeated = {index[b] for _, b, kind in edges if kind == REPEATED}
     sections = "".join(

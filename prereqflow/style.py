@@ -65,7 +65,6 @@ CSS = """<style>
 .pf-dist .bar { display: block; margin: .125rem auto 0; width: 70%; max-width: 3rem; background: var(--block); border-radius: 4px 4px 0 0; }
 .pf-dist .on .bar { background: var(--petrol); }
 .pf-dist .on th, .pf-dist .on td { font-weight: 700; }
-.pf-dist .plan { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; }
 
 .pf .pf-keys { display: grid; gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
 .pf .pf-keys li { max-width: 40rem; margin: 0; padding: 0; }
@@ -102,12 +101,15 @@ CSS = """<style>
   .pf-dist th[scope=row] { grid-column: 1 / -1; grid-row: 1; width: auto; }
   .pf-dist tbody td { grid-row: 2; }
   .pf-dist .bar { width: 80%; }
+  .pf-many :is(thead th, tbody td) { font-size: .75rem; padding-left: 0; padding-right: 0; }
 }
 </style>"""
 
 
 def md(text: str) -> str:
     """Texto ajeno dentro de un componente que interpreta Markdown."""
+    # Streamlit convierte en enlace las direcciones sueltas aunque estén escapadas; el carácter invisible las corta.
+    text = re.sub(r"(https?:|www|@)(?=[/.\w])", "\\1\N{WORD JOINER}", text, flags=re.IGNORECASE)
     return re.sub(r"([\\`*_{}\[\]()<>#+\-.!|~$:])", r"\\\1", text)
 
 
@@ -149,15 +151,16 @@ def span(low: int, high: int) -> str:
     return f"{low} {'u' if high in (8, 11) else 'o'} {high}"
 
 
+def realistic(route: Route) -> str:
+    """En cuántos semestres se gradúa la mitad de las simulaciones y en cuántos, 9 de cada 10."""
+    return f"{span(route.median_semesters, route.likely_semesters)} {'semestre' if route.likely_semesters == 1 else 'semestres'}"
+
+
 def semester_name(position: int, left: int = 0) -> str:
     """Nombre del semestre; con materias ya aprobadas, dice que se cuenta entre los `left` que faltan."""
     if not left:
         return f"Semestre {position}"
     return "Próximo semestre" if position == 1 else f"Semestre {position} de los {left} que te faltan"
-
-
-def load(semester: SemesterPlan) -> str:
-    return f"{credits(semester.credits)}, {number(semester.weekly_hours)} h por semana"
 
 
 def some_names(graph: PrereqGraph, codes: Iterable[str]) -> str:
@@ -177,7 +180,8 @@ def unit_credits(graph: PrereqGraph, semester: SemesterPlan) -> Dict[str, float]
 
 def labelled(graph: PrereqGraph, code: str) -> str:
     """Nombre y código, con el nombre primero porque es lo que se busca."""
-    return f"{graph.courses[code].name} ({code})"
+    name = unit_label(graph, code)
+    return f"{name} ({code})" if code in graph.courses else name
 
 
 def notes(graph: PrereqGraph, code: str) -> List[str]:

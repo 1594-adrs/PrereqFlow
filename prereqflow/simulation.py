@@ -2,7 +2,7 @@
 
 Traduce el grafo a unidades por cursar (materias y cupos de electiva) y
 simula, para muchos estudiantes a la vez, qué pasa al reprobar: la materia
-se repite y el resto se reacomoda respetando tope de créditos,
+se repite y el resto se reacomoda respetando la carga de la ruta,
 prerrequisitos, correquisitos, oferta par/impar y créditos mínimos.
 """
 
@@ -14,7 +14,8 @@ import numpy as np
 from .graph import PrereqGraph
 
 MAX_FAILURE = 0.95
-MAX_ATTEMPTS = 100
+MAX_LOAD_EFFECT = 1.0
+MAX_SEMESTERS = 100
 SEED = 0
 OTHER_ELECTIVES = " Elige tú las electivas: con otra de más créditos quizá sí se pueda."
 
@@ -32,7 +33,9 @@ class Problem:
             contados desde el próximo, que es el 1.
         minimum_credits: Créditos aprobados que exige cada unidad.
         suggested: Semestre sugerido por el plan oficial (0 si no hay).
-        failure: Probabilidad de reprobar cada intento.
+        failure: Probabilidad de reprobar cada intento con una carga cómoda.
+        risk: Probabilidad efectiva por unidad y créditos cursados ese
+            semestre (unidades × 0..tope).
         opens: Unidades que dependen de cada una, directa o indirectamente.
         tail: Intentos esperados en la cadena más larga que sigue a cada una.
         slots: Cupo sin elegir → créditos de la opción más liviana.
@@ -47,11 +50,23 @@ class Problem:
     minimum_credits: Tuple[int, ...]
     suggested: Tuple[int, ...]
     failure: Tuple[float, ...]
+    risk: np.ndarray
     opens: Tuple[Tuple[int, ...], ...]
     tail: Tuple[float, ...]
     slots: Mapping[int, int]
     earned: int
     priority: Tuple[int, ...]
+
+
+def effective_failure(rates: Sequence[float], loads: Sequence[int], comfortable: int, effect: float) -> np.ndarray:
+    """Probabilidad de reprobar según la carga del semestre (materias × cargas).
+
+    Cada crédito sobre la carga cómoda multiplica por 1 + effect las
+    posibilidades (odds) de reprobar, p / (1 - p), hasta MAX_FAILURE.
+    """
+    rates = np.asarray(rates, dtype=float).reshape(-1, 1)
+    odds = rates / (1 - rates) * (1 + effect) ** np.maximum(0, np.asarray(loads) - comfortable)
+    return np.minimum(odds / (1 + odds), MAX_FAILURE)
 
 
 def _normalized(codes: Iterable[str], graph: PrereqGraph) -> Set[str]:
@@ -91,34 +106,59 @@ def _fill_slots(graph: PrereqGraph, selected: Set[str], done: Set[str]) -> Dict[
     """Asigna a cada cupo libre una opción real que lo represente.
 
     El cupo hereda créditos, requisitos y oferta de la opción más fácil de
-    ubicar, así que la ruta siempre se puede cumplir al menos con ella.
+    ubicar, así que la ruta siempre se puede cumplir al menos con ella. Los
+    grupos se recorren hasta que no haya avance, porque una electiva puede
+    exigir otra de otro grupo; si alguno queda sin opciones, se empieza de
+    nuevo prefiriendo las electivas que lo abren.
     """
-    slots: Dict[str, str] = {}
     known = selected | done
-    for name in sorted(graph.elective_groups):
-        rule = graph.elective_groups[name]
-        members = group_options(graph, name)
-        missing = rule.required - sum(code in known for code in members)
-        for number in range(1, missing + 1):
-            ready = [
-                code for code in members
-                if code not in known and (graph.prerequisites[code] | graph.co_requisites[code]) <= known
-            ]
-            if not ready:
-                raise ValueError(
-                    f"«{name}» pide {rule.required} materias, pero no hay suficientes opciones que puedas cursar. "
-                    "Elige tú las electivas de ese grupo o revisa sus requisitos."
-                )
-            choice = min(ready, key=lambda code: (
-                len(_with_requisites(graph, [code], done)),
-                graph.courses[code].semester_offered is not None,
-                graph.courses[code].min_completed_credits or 0,
-                graph.courses[code].credits,
-                code,
-            ))
-            slots[choice] = f"{name}#{number}"
-            known = known | {choice}
-    return slots
+    members = {name: group_options(graph, name) for name in sorted(graph.elective_groups)}
+    open_slots = [
+        (name, number)
+        for name, options in members.items()
+        for number in range(1, graph.elective_groups[name].required - len(known.intersection(options)) + 1)
+    ]
+    preferred: Set[str] = set()
+    while True:
+        slots: Dict[str, str] = {}
+        waiting = open_slots
+        progress = True
+        while waiting and progress:
+            blocked = []
+            for name, number in waiting:
+                taken = known | set(slots)
+                ready = [
+                    code for code in members[name]
+                    if code not in taken and (graph.prerequisites[code] | graph.co_requisites[code]) <= taken
+                ]
+                if not ready:
+                    blocked.append((name, number))
+                    continue
+                choice = min(ready, key=lambda code: (
+                    code not in preferred,
+                    len(_with_requisites(graph, [code], done)),
+                    graph.courses[code].semester_offered is not None,
+                    graph.courses[code].min_completed_credits or 0,
+                    graph.courses[code].credits,
+                    code,
+                ))
+                slots[choice] = f"{name}#{number}"
+            progress = len(blocked) < len(waiting)
+            waiting = blocked
+        if not waiting:
+            return slots
+        name = waiting[0][0]
+        keys = [
+            sorted(_with_requisites(graph, [code], known) - {code})
+            for code in members[name] if code not in known and code not in slots
+        ]
+        missing = set(min(keys, key=lambda codes: (len(codes), codes), default=())) - preferred
+        if not missing:
+            raise ValueError(
+                f"«{name}» pide {graph.elective_groups[name].required} materias, pero no hay suficientes opciones "
+                "que puedas cursar. Elige tú las electivas de ese grupo o revisa sus requisitos."
+            )
+        preferred |= missing
 
 
 def _linked_groups(units: Sequence[str], co_requisites: Mapping[str, Set[str]]) -> List[List[str]]:
@@ -179,12 +219,16 @@ def build_problem(
     failure: Mapping[str, float],
     default_failure: float,
     next_term_is_odd: bool,
+    comfortable_credits: int = 0,
+    load_effect: float = 0.0,
 ) -> Problem:
     """Reúne lo que falta por cursar y comprueba que se pueda cursar.
 
     Raises:
         ValueError: Si no existe ninguna ruta posible; el mensaje dice por qué.
     """
+    if not 0 <= load_effect <= MAX_LOAD_EFFECT:
+        raise ValueError(f"El efecto de la carga debe estar entre 0 % y {100 * MAX_LOAD_EFFECT:.0f} % por crédito.")
     done = _normalized(completed, graph)
     chosen = _normalized(chosen_electives, graph)
     mandatory = {code for code, course in graph.courses.items() if course.required}
@@ -256,6 +300,7 @@ def build_problem(
         minimum_credits=tuple(course.min_completed_credits or 0 for course in courses),
         suggested=tuple(suggested),
         failure=tuple(rates),
+        risk=effective_failure(rates, range(credit_cap + 1), comfortable_credits, load_effect),
         opens=tuple(tuple(sorted(items)) for items in opens),
         tail=tuple(tail),
         slots={
@@ -267,67 +312,76 @@ def build_problem(
     )
 
 
-def draw_attempts(problem: Problem, runs: int) -> np.ndarray:
-    """Veces que cada estudiante simulado cursa cada unidad (unidades × corridas).
+def draw_luck(problem: Problem, runs: int) -> np.ndarray:
+    """Resistencia a aprobar de cada unidad para cada estudiante simulado (unidades × corridas).
 
-    Supone fallos independientes y la misma probabilidad en cada intento.
-    La semilla es fija: rutas distintas se comparan con la misma suerte.
+    Es una exponencial de media 1. Cada intento le resta -ln(p) y se aprueba
+    al agotarla: P(E > Σ -ln pᵢ) = Π pᵢ, la probabilidad de reprobar esos
+    intentos seguidos aunque p cambie con la carga. Supone fallos
+    independientes. La semilla es fija: rutas distintas se comparan con la
+    misma suerte.
     """
-    rates = np.array(problem.failure)[:, None]
-    draws = np.random.default_rng(SEED).geometric(1 - rates, (len(rates), runs))
-    return np.minimum(draws, MAX_ATTEMPTS).astype(np.int8)
+    return np.random.default_rng(SEED).standard_exponential((len(problem.codes), runs), dtype=np.float32)
+
+
+def check_horizon(semesters: float) -> None:
+    """Corta los planes que no terminan en un tiempo humano, para no gastar CPU en ellos."""
+    if semesters > MAX_SEMESTERS:
+        raise ValueError(
+            f"Con estos riesgos y este tope, la carrera puede pasar de {MAX_SEMESTERS} semestres. "
+            "Baja la probabilidad de reprobar o cuánto influye la carga."
+        )
 
 
 def simulate(
     problem: Problem,
     planned: np.ndarray,
-    attempts: np.ndarray,
-    credit_cap: int,
+    luck: np.ndarray,
     route_cap: np.ndarray,
     trace: Optional[List[List[int]]] = None,
-    fail_again: Sequence[int] = (),
-) -> np.ndarray:
-    """Semestre de grado de cada corrida al seguir una ruta y replanificar.
+    repeat: Optional[int] = None,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Semestre de grado y créditos repetidos de cada corrida al seguir una ruta.
 
-    Mientras nada se repruebe se sigue la ruta tal cual. Tras un fallo, lo
-    atrasado se cursa hasta el tope del estudiante, y solo se adelantan
-    materias si caben en la carga máxima de la ruta. Nadie se gradúa antes
-    de lo planeado: ese margen no se cuenta como ganancia.
+    Mientras nada se repruebe se sigue la ruta tal cual. Tras un fallo se
+    replanifica sin pasar de la carga máxima de la ruta, y se adelantan
+    materias si caben. Nadie se gradúa antes de lo planeado: ese margen no
+    se cuenta como ganancia.
 
     Args:
         problem: Instancia a simular.
         planned: Semestre de cada unidad en la ruta (unidades × corridas, o
             una sola columna si todas siguen la misma).
-        attempts: Veces que se cursa cada unidad (unidades × corridas).
-        credit_cap: Tope del estudiante.
+        luck: Resultado de ``draw_luck``; con ceros nadie reprueba.
         route_cap: Carga máxima de la ruta (por corrida o común).
         trace: Si se pasa, recibe las unidades cursadas por la primera
             corrida en cada semestre.
-        fail_again: Unidades para las que se repiten las mismas corridas con
-            un fallo más. El resultado pasa a tener una fila para el caso
-            base y otra por cada una de ellas.
+        repeat: Unidad que todos reprueban la primera vez, además de lo que
+            diga su suerte.
+
+    Raises:
+        ValueError: Si alguna corrida pasa de MAX_SEMESTERS.
     """
-    kind = np.int8 if credit_cap < 127 else np.int16
+    kind = np.int8 if problem.risk.shape[1] <= 127 else np.int16
     route_cap = np.asarray(route_cap, dtype=kind)
-    count, base = attempts.shape
-    rows: Dict[int, int] = {}
-    size = base * (len(fail_again) + 1)
-    all_left = np.zeros((count, size), dtype=np.int8)
-    all_left[:, :base] = attempts
-    all_done = np.zeros((count, size), dtype=bool)
-    all_late = np.zeros(size, dtype=bool)
-    all_finish = np.zeros(size, dtype=np.int16)
-    all_earned = np.full(size, problem.earned, dtype=np.int16)
-    states = (all_left, all_done, all_late, all_finish, all_earned)
-    runs = base
-    left, done, late, finish, earned = (state[..., :runs] for state in states)
+    with np.errstate(divide="ignore"):
+        cost = -np.log(problem.risk).astype(np.float32)
+    count, runs = luck.shape
+    left = luck.copy()
+    done = np.zeros((count, runs), dtype=bool)
+    late = np.zeros(runs, dtype=bool)
+    untouched = np.ones(runs, dtype=bool)
+    finish = np.zeros(runs, dtype=np.int16)
+    earned = np.full(runs, problem.earned, dtype=np.int32)
+    needs_credits = any(problem.minimum_credits)
+    studied = np.zeros(runs, dtype=np.int32)
     pending = [problem.groups[g] for g in problem.priority]
     semester = 0
     while pending:
         semester += 1
+        check_horizon(semester)
         load = np.zeros(runs, dtype=kind)
         taken: List[Tuple[int, np.ndarray]] = []
-        needs_credits = any(problem.minimum_credits[c] for group in pending for c in group)
         for group in pending:
             members = [(c, ~done[c]) for c in group]
             ready = members[0][1].copy()
@@ -348,40 +402,28 @@ def simulate(
                 need = kind(problem.credits[group[0]])
             else:
                 need = sum(waiting.view(np.int8) * kind(problem.credits[c]) for c, waiting in members)
+            ready &= load <= route_cap - need
             due = planned[group[0]] <= semester
-            fits = load <= credit_cap - need
             if not due.all():
-                fits &= due | (late & (load <= route_cap - need))
-            ready &= fits
+                ready &= due | late
             load += ready.view(np.int8) * need
             taken += [(c, ready if len(group) == 1 else ready & waiting) for c, waiting in members]
-        # Un escenario es idéntico al base hasta que alguien cursa su unidad: se separa ahí.
-        fresh = [c for c, takes in taken if c in fail_again and c not in rows and takes[:base].any()]
-        for c in fresh:
-            for state in states:
-                state[..., runs:runs + base] = state[..., :base]
-            all_left[c, runs:runs + base] += 1
-            rows[c] = runs // base
-            runs += base
-        if fresh:
-            left, done, late, finish, earned = (state[..., :runs] for state in states)
-            taken = [(c, np.concatenate([takes] + [takes[:base]] * len(fresh))) for c, takes in taken]
+        studied += load
         finished = np.zeros(runs, dtype=bool)
-        gained = np.zeros(runs, dtype=kind)
         for c, takes in taken:
-            left[c] -= takes.view(np.int8)
-            passed = takes & (left[c] == 0)
+            counts = takes
+            if c == repeat:
+                counts = takes & ~untouched
+                untouched &= ~takes
+            left[c] -= np.where(counts, cost[c][load], 0)
+            passed = counts & (left[c] <= 0)
             late |= takes ^ passed
             done[c] |= passed
             finished |= passed
             if needs_credits:
-                gained += passed.view(np.int8) * kind(problem.credits[c])
-        earned += gained
+                earned += passed * problem.credits[c]
         finish[finished] = semester
         if trace is not None:
             trace.append([c for c, takes in taken if takes[0]])
         pending = [group for group in pending if not all(done[c].all() for c in group)]
-    result = np.maximum(finish, planned.max(axis=0, initial=0)).astype(np.int16)
-    if not fail_again:
-        return result
-    return result.reshape(-1, base)[[0] + [rows[c] for c in fail_again]]
+    return np.maximum(finish, planned.max(axis=0, initial=0)).astype(np.int16), studied - sum(problem.credits)

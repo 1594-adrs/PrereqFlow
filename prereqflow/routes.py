@@ -6,8 +6,9 @@ semestres (S), grado medio simulado (G), créditos del semestre más cargado
 (C) y peligro del semestre más expuesto (P). El peligro de un semestre son
 los créditos que se espera repetir en él: Σ p · créditos.
 
-La carga no altera p: una ruta más ligera no adelanta el grado. Lo que
-ofrece es semestres más limpios y un plazo más fácil de cumplir.
+Como supuesto editable, p sube con cada crédito sobre la carga cómoda. Una
+ruta ligera hace repetir menos, pero rara vez adelanta el grado: para saber
+cuál termina antes se comparan al mismo plazo con ``finish_probability``.
 """
 
 import math
@@ -19,7 +20,7 @@ from typing import Dict, Iterable, List, Mapping, Sequence, Tuple
 import numpy as np
 
 from .graph import PrereqGraph
-from .simulation import OTHER_ELECTIVES, Problem, build_problem, draw_attempts, simulate
+from .simulation import OTHER_ELECTIVES, Problem, build_problem, check_horizon, draw_luck, simulate
 
 CREDIT_HOURS = 48
 CREDIT_HOURS_SOURCE = (
@@ -28,15 +29,17 @@ CREDIT_HOURS_SOURCE = (
     "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=98270"
 )
 ASSUMED_WEEKS_PER_TERM = 16
+ASSUMED_FAILURE = 0.10
+ASSUMED_COMFORTABLE_CREDITS = 15
+ASSUMED_LOAD_EFFECT = 0.05
 MAX_EXTRA_SEMESTERS = 2
 MIN_LAST_LOAD = 0.25
 RANDOM_ORDERS = 100
-SCREENING_SHARE = 16
-DELAY_SHARE = 10
+SCREENING_RUNS = 8000
 FINISH_TOLERANCE = 0.1
-DEMAND_TOLERANCE = 0.1
+REPEATED_TOLERANCE = 0.02
+BALANCE_TOLERANCE = 0.05
 MAX_KEY_COURSES = 3
-MIN_DELAY_SHOWN = 0.1
 
 
 @dataclass(frozen=True)
@@ -44,14 +47,20 @@ class Assumptions:
     """Supuestos del plan; ninguno es un dato medido.
 
     Attributes:
-        default_failure: Probabilidad de reprobar si el estudiante no la edita.
+        default_failure: Probabilidad de reprobar, con una carga cómoda, si
+            el estudiante no la edita.
         failure: Probabilidad por código, editada por el estudiante.
         weekly_hours_per_credit: Horas semanales de trabajo por crédito:
             las 48 de la norma entre un periodo supuesto de 16 semanas.
+        comfortable_credits: Carga hasta la que la probabilidad no cambia.
+        load_effect: Cuánto suben las posibilidades (odds) de reprobar por
+            cada crédito de más; 0 = la carga no influye.
     """
-    default_failure: float = 0.10
+    default_failure: float = ASSUMED_FAILURE
     failure: Mapping[str, float] = field(default_factory=lambda: MappingProxyType({}))
     weekly_hours_per_credit: float = CREDIT_HOURS / ASSUMED_WEEKS_PER_TERM
+    comfortable_credits: int = ASSUMED_COMFORTABLE_CREDITS
+    load_effect: float = ASSUMED_LOAD_EFFECT
 
 
 @dataclass(frozen=True)
@@ -87,6 +96,7 @@ class Route:
     on_plan_probability: float
     peak_weekly_hours: float
     credit_cap: int
+    expected_repeated_credits: float
 
 
 @dataclass(frozen=True)
@@ -96,7 +106,8 @@ class _Candidate:
     peak_credits: int
     peak_danger: float
     finish: float
-    on_plan: float
+    repeated: float
+    on_time: float
 
     def goals(self) -> Tuple[float, ...]:
         return self.semesters, self.finish, self.peak_credits, self.peak_danger
@@ -207,8 +218,19 @@ def _orders(problem: Problem) -> List[List[int]]:
     ]
 
 
-def _candidates(problem: Problem, credit_cap: int, minimum: int, attempts: np.ndarray) -> List[_Candidate]:
-    """Rutas no dominadas.
+def _simulate_plans(
+    problem: Problem, plans: Sequence[Tuple[int, ...]], loads: Sequence[int], luck: np.ndarray
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Semestre de grado y créditos repetidos (planes × corridas), con la misma suerte para todos los planes."""
+    runs = luck.shape[1]
+    finish, repeated = simulate(
+        problem, np.repeat(np.array(plans).T, runs, axis=1), np.tile(luck, len(plans)), np.repeat(loads, runs)
+    )
+    return finish.reshape(-1, runs), repeated.reshape(-1, runs)
+
+
+def _candidates(problem: Problem, credit_cap: int, minimum: int, luck: np.ndarray) -> List[_Candidate]:
+    """Rutas entre las que se elige; ``on_time`` usa para todas el plazo más largo admitido.
 
     Una ruta más larga que la mínima debe llevar en su último semestre al
     menos un cuarto de su carga máxima: alargar la carrera por una materia
@@ -216,6 +238,7 @@ def _candidates(problem: Problem, credit_cap: int, minimum: int, attempts: np.nd
     """
     credits = np.array(problem.credits)
     danger = credits * np.array(problem.failure)
+    units = np.arange(len(credits))
     orders = _orders(problem)
     found = {_schedule(problem, order, credit_cap, math.inf) for order in orders}
     generator = random.Random(0)
@@ -239,18 +262,22 @@ def _candidates(problem: Problem, credit_cap: int, minimum: int, attempts: np.nd
     ]
     lengths = [max(planned) for planned in plans]
     loads = [int(by_semester[planned].max()) for planned in plans]
-    exposed = [float(np.bincount(planned, danger).max()) for planned in plans]
-    runs = attempts.shape[1]
-    finish = simulate(
-        problem,
-        np.repeat(np.array(plans).T, runs, axis=1),
-        np.tile(attempts, len(plans)),
-        credit_cap,
-        np.repeat(loads, runs),
-    ).reshape(len(plans), runs)
-    on_plan = (finish <= np.array(lengths)[:, None]).mean(axis=1)
-    found_goals = zip(plans, lengths, loads, exposed, finish.mean(axis=1).tolist(), on_plan.tolist())
-    candidates = [_Candidate(*values) for values in found_goals]
+    exposed = [
+        float(np.bincount(planned, credits * problem.risk[units, by_semester[planned].astype(int)[list(planned)]]).max())
+        for planned in plans
+    ]
+    finish, repeated = _simulate_plans(problem, plans, loads, luck[:, :max(1, SCREENING_RUNS // len(plans))])
+    on_time = (finish <= longest).mean(axis=1)
+    return [
+        _Candidate(*values) for values in zip(
+            plans, lengths, loads, exposed,
+            finish.mean(axis=1).tolist(), repeated.mean(axis=1).tolist(), on_time.tolist(),
+        )
+    ]
+
+
+def _front(candidates: List[_Candidate]) -> List[_Candidate]:
+    """Rutas que ninguna otra mejora en todo (frente de Pareto)."""
     return [
         candidate for candidate in candidates
         if not any(
@@ -274,24 +301,27 @@ def _fast(front: List[_Candidate]) -> _Candidate:
     )
 
 
-def _safe(front: List[_Candidate], problem: Problem) -> _Candidate:
-    """Mayor probabilidad de cumplir el plazo entre las de semestre más exigente casi mínimo.
+def _safe(candidates: List[_Candidate]) -> _Candidate:
+    """Menos créditos repetidos; entre las casi iguales, la que más probablemente termina en el plazo común.
 
-    Exigencia E = (C / créditos totales + P / peligro total) / 2: la parte
-    del plan y del peligro que cae en el peor semestre. Se admiten rutas con
-    E ≤ 1,1 · mín E, porque apurar el último crédito de carga deja la ruta
-    sin margen para absorber un fallo.
+    Casi iguales: hasta un 2 % más que la mejor. Si la carga no influye,
+    todas repiten lo mismo y gana la que antes termina: la segura puede
+    coincidir con la rápida.
     """
-    credits = sum(problem.credits)
-    danger = sum(c * p for c, p in zip(problem.credits, problem.failure)) or 1.0
-
-    def demand(c: _Candidate) -> float:
-        return (c.peak_credits / credits + c.peak_danger / danger) / 2
-
-    limit = (1 + DEMAND_TOLERANCE) * min(demand(c) for c in front)
+    least = min(c.repeated for c in candidates)
     return min(
-        (c for c in front if demand(c) <= limit),
-        key=lambda c: (-c.on_plan, demand(c), c.finish, c.planned),
+        (c for c in candidates if c.repeated <= (1 + REPEATED_TOLERANCE) * least + 1e-9),
+        key=lambda c: (-c.on_time, c.repeated, c.finish, c.planned),
+    )
+
+
+def _safest(routes: Sequence[Route]) -> Route:
+    """El mismo criterio de ``_safe`` entre las rutas ya simuladas, al plazo de la más larga."""
+    deadline = max(len(route.semesters) for route in routes)
+    least = min(route.expected_repeated_credits for route in routes)
+    return min(
+        (r for r in routes if r.expected_repeated_credits <= (1 + REPEATED_TOLERANCE) * least + 1e-9),
+        key=lambda r: (-finish_probability(r, deadline), r.expected_repeated_credits),
     )
 
 
@@ -306,8 +336,9 @@ def _balanced(front: List[_Candidate]) -> _Candidate:
     goals = np.array([[c.finish, c.peak_credits, c.peak_danger] for c in front])
     low, spread = goals.min(axis=0), np.ptp(goals, axis=0)
     scaled = (goals - low) / np.where(spread > 0, spread, 1)
-    distance = scaled[:, 0] ** 2 + (scaled[:, 1] ** 2 + scaled[:, 2] ** 2) / 2
-    return min(zip(distance.round(9).tolist(), front), key=lambda item: (item[0], item[1].planned))[1]
+    distance = np.sqrt(scaled[:, 0] ** 2 + (scaled[:, 1] ** 2 + scaled[:, 2] ** 2) / 2)
+    near = distance <= distance.min() + BALANCE_TOLERANCE
+    return min((c for c, keep in zip(front, near) if keep), key=lambda c: (c.peak_danger, c.peak_credits, c.planned))
 
 
 def unit_label(graph: PrereqGraph, code: str) -> str:
@@ -320,19 +351,19 @@ def unit_label(graph: PrereqGraph, code: str) -> str:
     return group if graph.elective_groups[group].required == 1 else f"{group}, cupo {number}"
 
 
-def _number(value: float) -> str:
-    return f"{value:.1f}".replace(".", ",")
-
-
 def _key_courses(
-    graph: PrereqGraph, problem: Problem, units: Sequence[int], delays: Sequence[float], assumptions: Assumptions
+    graph: PrereqGraph,
+    problem: Problem,
+    units: Sequence[int],
+    delays: Sequence[int],
+    assumptions: Assumptions,
 ) -> Tuple[KeyCourse, ...]:
     """Materias que destacan dentro de su semestre, de 0 a 3.
 
     Puntaje = necesidad + peligro. La necesidad es la media de los créditos
-    que abre y del retraso esperado del grado si se repite; el peligro es
-    p · créditos. Cada parte se mide contra el máximo de toda la carrera
-    pendiente. Destaca la que supera la media de su semestre en más de media
+    que abre y del retraso seguro del grado si se repite; el peligro es
+    p · créditos. Créditos y peligro se miden contra el máximo de toda la
+    carrera pendiente; el retraso, en semestres. Destaca la que supera la media de su semestre en más de media
     desviación estándar y de una décima, y además abre materias, atrasa el
     grado o tiene un riesgo que el estudiante subió: valer muchos créditos no
     basta. Un cupo sin elegir no destaca porque se puede cambiar por otro.
@@ -341,24 +372,28 @@ def _key_courses(
         return ()
     credits = np.array(problem.credits)
     opened = np.array([sum(problem.credits[j] for j in items) for items in problem.opens])
-    parts = np.array([opened, np.maximum(delays, 0), credits * np.array(problem.failure)], dtype=float)
-    parts /= np.maximum(parts.max(axis=1, keepdims=True), 1e-9)
-    parts = parts[:, list(units)]
+    danger = credits * np.array(problem.failure)
+    chosen = list(units)
+    parts = np.array([
+        opened[chosen] / max(opened.max(), 1),
+        np.array(delays),
+        danger[chosen] / max(danger.max(), 1e-9),
+    ])
     score = (parts[0] + parts[1]) / 2 + parts[2]
     limit = score.mean() + max(score.std() / 2, 0.1)
     stands_out = parts > parts.mean(axis=1, keepdims=True)
-    total = int(credits[list(units)].sum())
+    total = int(credits[chosen].sum())
     result = []
     for position in sorted(range(len(units)), key=lambda i: (-score[i], units[i])):
         unit = units[position]
         if score[position] <= limit or len(result) == MAX_KEY_COURSES:
             break
-        rate = problem.failure[unit]
+        rate, delay = problem.failure[unit], delays[position]
         reasons = []
         if stands_out[0][position]:
             reasons.append(_opens_reason(graph, problem, unit))
-        if stands_out[1][position] and delays[unit] >= MIN_DELAY_SHOWN:
-            reasons.append(f"Si la repites, tu grado se corre {_number(delays[unit])} semestres en promedio.")
+        if stands_out[1][position]:
+            reasons.append(f"Si la repites, tu grado se corre al menos {delay} semestre{'s' if delay > 1 else ''}.")
         if stands_out[2][position] and rate > assumptions.default_failure:
             reasons.append(f"Le pusiste {rate:.0%} de probabilidad de reprobarla.".replace("%", " %"))
         if not reasons or unit in problem.slots:
@@ -370,8 +405,8 @@ def _key_courses(
             reasons=tuple(reasons),
             opens_courses=len(problem.opens[unit]),
             opens_credits=int(opened[unit]),
-            delay=max(0.0, float(delays[unit])),
-            failure=rate,
+            delay=float(delay),
+            failure=float(problem.risk[unit, total]),
         ))
     return tuple(result)
 
@@ -384,22 +419,26 @@ def _opens_reason(graph: PrereqGraph, problem: Problem, unit: int) -> str:
     return f"Abre {names}." if count <= 2 and count == len(following) else f"Abre {count} materias, empezando por {names}."
 
 
-def _delays(
-    problem: Problem, planned: np.ndarray, attempts: np.ndarray, credit_cap: int, route_cap: int
-) -> List[float]:
-    """Semestres que se corre el grado, en promedio, con un fallo más en cada materia.
+def _delays(problem: Problem, placement: Sequence[Sequence[int]]) -> List[List[int]]:
+    """Por semestre y materia, semestres que se corre el grado como mínimo si se repite.
 
-    Los cupos sin elegir quedan en 0: no se calculan.
+    Solo cuenta la cadena de requisitos y la oferta par/impar, sin mirar el
+    cupo de créditos: es una cota demostrada y no depende de los códigos.
     """
-    courses = [unit for unit in range(len(problem.codes)) if unit not in problem.slots]
-    delays = [0.0] * len(problem.codes)
-    if not courses:
-        return delays
-    # shortcut: entre materias empatadas en prioridad, la última por código carga con más retraso; repartirlo si D pasa de orientativo a decisivo
-    finish = simulate(problem, planned, attempts, credit_cap, np.array(route_cap), fail_again=courses)
-    means = finish.mean(axis=1)
-    for unit, mean in zip(courses, means[1:]):
-        delays[unit] = float(mean - means[0])
+
+    def wait(units: Sequence[int], semester: int) -> int:
+        return 1 if all(problem.offered[c][(semester + 1) % 2] for c in units) else 2
+
+    after = [[0, 0] for _ in problem.codes]
+    for group in reversed(problem.groups):
+        for p in {p for c in group for p in problem.prerequisites[c]}:
+            for term in (0, 1):
+                gap = wait(group, term)
+                after[p][term] = max(after[p][term], gap + max(after[c][(term + gap) % 2] for c in group))
+    delays = []
+    for semester, units in enumerate(placement, start=1):
+        again = [semester + wait([c], semester) for c in units]
+        delays.append([max(0, t + after[c][t % 2] - len(placement)) for c, t in zip(units, again)])
     return delays
 
 
@@ -408,29 +447,28 @@ def _route(
     problem: Problem,
     route_id: str,
     placement: Sequence[Sequence[int]],
-    planned: np.ndarray,
-    attempts: np.ndarray,
+    finish: np.ndarray,
+    repeated: np.ndarray,
     credit_cap: int,
     route_cap: int,
     assumptions: Assumptions,
 ) -> Route:
-    finish = simulate(problem, planned, attempts, credit_cap, np.array(route_cap))
-    sample = attempts[:, :max(1, attempts.shape[1] // DELAY_SHARE)]
-    delays = _delays(problem, planned, sample, credit_cap, route_cap)
+    delays = _delays(problem, placement)
     counts = np.bincount(finish)
     reached = counts.cumsum() / len(finish)
     minimum = minimum_semesters(problem, credit_cap)
     semesters = []
     for number, units in enumerate(placement, start=1):
         credits = sum(problem.credits[c] for c in units)
+        risk = problem.risk[:, credits]
         semesters.append(SemesterPlan(
             number=number,
             courses=tuple(problem.codes[c] for c in units),
             credits=credits,
             weekly_hours=credits * assumptions.weekly_hours_per_credit,
-            expected_repeated_credits=sum(problem.credits[c] * problem.failure[c] for c in units),
-            clean_probability=math.prod(1 - problem.failure[c] for c in units),
-            key_courses=_key_courses(graph, problem, units, delays, assumptions),
+            expected_repeated_credits=float(sum(problem.credits[c] * risk[c] for c in units)),
+            clean_probability=float(math.prod(1 - risk[c] for c in units)),
+            key_courses=_key_courses(graph, problem, units, delays[number - 1], assumptions),
         ))
     return Route(
         id=route_id,
@@ -443,7 +481,13 @@ def _route(
         on_plan_probability=float(reached[min(len(semesters), len(reached) - 1)]),
         peak_weekly_hours=max((s.weekly_hours for s in semesters), default=0.0),
         credit_cap=route_cap,
+        expected_repeated_credits=float(repeated.mean()),
     )
+
+
+def finish_probability(route: Route, semesters: int) -> float:
+    """Probabilidad de haberse graduado en ese número de semestres o antes; sirve para comparar rutas al mismo plazo."""
+    return sum(chance for number, chance in route.graduation.items() if number <= semesters)
 
 
 def compute_routes(
@@ -465,39 +509,47 @@ def compute_routes(
         completed: Materias aprobadas.
         chosen_electives: Electivas ya decididas; el resto son cupos.
         credit_cap: Tope de créditos por semestre del estudiante.
-        assumptions: Supuestos de reprobación y de horas por crédito.
+        assumptions: Supuestos de reprobación, efecto de la carga y horas por crédito.
         next_term_is_odd: Si el próximo semestre es el primero del año.
         runs: Estudiantes simulados; 2.401 dan ±2 puntos al 95 %.
 
     Raises:
-        ValueError: Si no hay ninguna ruta posible; el mensaje dice qué cambiar.
+        ValueError: Si no hay ninguna ruta posible o la carrera pasaría de
+            MAX_SEMESTERS; el mensaje dice qué cambiar.
     """
     problem = build_problem(
-        graph, completed, chosen_electives, credit_cap,
-        assumptions.failure, assumptions.default_failure, next_term_is_odd,
+        graph, completed, chosen_electives, credit_cap, assumptions.failure, assumptions.default_failure,
+        next_term_is_odd, assumptions.comfortable_credits, assumptions.load_effect,
     )
-    attempts = draw_attempts(problem, runs)
+    check_horizon(sum(c / (1 - p) for c, p in zip(problem.credits, problem.failure)) / credit_cap)
+    luck = draw_luck(problem, runs)
     if not problem.codes:
-        empty = np.zeros((0, 1), dtype=np.int16)
+        nothing = np.zeros(1, dtype=np.int16)
         return tuple(
-            _route(graph, problem, name, (), empty, attempts, credit_cap, 0, assumptions)
+            _route(graph, problem, name, (), nothing, nothing, credit_cap, 0, assumptions)
             for name in ("fast", "balanced", "safe")
         )
     minimum = minimum_semesters(problem, credit_cap)
-    front = _candidates(problem, credit_cap, minimum, attempts[:, :max(1, runs // SCREENING_SHARE)])
-    chosen = {"fast": _fast(front), "balanced": _balanced(front), "safe": _safe(front, problem)}
+    check_horizon(minimum)
+    candidates = _candidates(problem, credit_cap, minimum, luck)
+    front = _front(candidates)
+    chosen = {"fast": _fast(front), "balanced": _balanced(front), "safe": _safe(candidates)}
+    distinct = {candidate.planned: candidate for candidate in chosen.values()}
+    results = _simulate_plans(problem, list(distinct), [c.peak_credits for c in distinct.values()], luck)
     built: Dict[Tuple[int, ...], Route] = {}
-    for name, candidate in chosen.items():
-        if candidate.planned not in built:
-            placement = [
-                [c for c, semester in enumerate(candidate.planned) if semester == number]
-                for number in range(1, candidate.semesters + 1)
-            ]
-            built[candidate.planned] = _route(
-                graph, problem, name, placement, np.array(candidate.planned)[:, None],
-                attempts, credit_cap, candidate.peak_credits, assumptions,
-            )
-    return tuple(replace(built[candidate.planned], id=name) for name, candidate in chosen.items())
+    for candidate, finish, repeated in zip(distinct.values(), *results):
+        placement = [
+            [c for c, semester in enumerate(candidate.planned) if semester == number]
+            for number in range(1, candidate.semesters + 1)
+        ]
+        built[candidate.planned] = _route(
+            graph, problem, "", placement, finish, repeated, credit_cap, candidate.peak_credits, assumptions
+        )
+    fast, balanced, safe = (built[candidate.planned] for candidate in chosen.values())
+    # Con otra ruta segura cambia el plazo común; a la segunda vuelta ya no.
+    for _ in range(2):
+        safe = _safest((fast, balanced, safe))
+    return replace(fast, id="fast"), replace(balanced, id="balanced"), replace(safe, id="safe")
 
 
 def simulate_repeat(
@@ -511,7 +563,7 @@ def simulate_repeat(
     next_term_is_odd: bool = True,
     runs: int = 2401,
 ) -> Route:
-    """La misma ruta replanificada, con tope, si ``code`` se reprueba una vez.
+    """La misma ruta replanificada, sin pasar de su carga, si ``code`` se reprueba una vez.
 
     La materia aparece en el semestre en que se reprueba y en el que se
     repite. Los demás argumentos deben ser los que generaron la ruta.
@@ -520,8 +572,8 @@ def simulate_repeat(
         ValueError: Si la materia no está en la ruta o la ruta es de otro plan.
     """
     problem = build_problem(
-        graph, completed, chosen_electives, credit_cap,
-        assumptions.failure, assumptions.default_failure, next_term_is_odd,
+        graph, completed, chosen_electives, credit_cap, assumptions.failure, assumptions.default_failure,
+        next_term_is_odd, assumptions.comfortable_credits, assumptions.load_effect,
     )
     semester_of = {unit: semester.number for semester in route.semesters for unit in semester.courses}
     if set(semester_of) != set(problem.codes):
@@ -529,10 +581,11 @@ def simulate_repeat(
     if code not in semester_of:
         raise ValueError(f"{unit_label(graph, code)} no está en esta ruta.")
     planned = np.array([semester_of[unit] for unit in problem.codes])[:, None]
-    repeated = np.array([[unit == code] for unit in problem.codes], dtype=np.int8)
+    repeat = problem.codes.index(code)
+    nobody_fails = np.zeros((len(problem.codes), 1), dtype=np.float32)
     placement: List[List[int]] = []
-    simulate(problem, planned, 1 + repeated, credit_cap, np.array(route.credit_cap), placement)
+    simulate(problem, planned, nobody_fails, np.array(route.credit_cap), placement, repeat)
+    finish, repeated = simulate(problem, planned, draw_luck(problem, runs), np.array(route.credit_cap), repeat=repeat)
     return _route(
-        graph, problem, route.id, placement, planned, draw_attempts(problem, runs) + repeated,
-        credit_cap, route.credit_cap, assumptions,
+        graph, problem, route.id, placement, finish, repeated, credit_cap, route.credit_cap, assumptions
     )

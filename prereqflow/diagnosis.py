@@ -61,7 +61,7 @@ def _name(graph: PrereqGraph, code: str) -> str:
 
 
 def _decimal(value: float) -> str:
-    return f"{value:.1f}".replace(".", ",")
+    return f"{value:.1f}".removesuffix(".0").replace(".", ",")
 
 
 def _loads(problem: Problem) -> Dict[int, int]:

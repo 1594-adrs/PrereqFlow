@@ -8,6 +8,7 @@ sesiones: editar un plan crea otro, nunca modifica el que está en uso.
 
 import hashlib
 import json
+import threading
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
@@ -16,8 +17,11 @@ import streamlit as st
 
 from .diagnosis import Finding, diagnose
 from .graph import PrereqGraph
-from .routes import CREDIT_HOURS, Assumptions, Route, compute_routes, simulate_repeat
-from .simulation import MAX_FAILURE
+from .routes import (
+    ASSUMED_COMFORTABLE_CREDITS, ASSUMED_LOAD_EFFECT, CREDIT_HOURS, Assumptions, Route, compute_routes, simulate_repeat,
+)
+from .simulation import MAX_FAILURE, MAX_LOAD_EFFECT, effective_failure
+from .style import number
 from .validation import MAX_CREDIT_CAP, curriculum_warnings, validate_curriculum
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,9 +33,19 @@ PLAN_FILES = {
 ROUTE_NAMES = {"fast": "Rápida", "balanced": "Equilibrada", "safe": "Segura"}
 DEFAULT_CAP = 18
 MAX_PERCENT = round(MAX_FAILURE * 100)
+MAX_LOAD_PERCENT = round(MAX_LOAD_EFFECT * 100)
 WEEKS = (12, 24)
+MAX_FILE_KB = 256
 SHARED_PLANS = 64
+OWN_PLANS = 4
+CACHED_ROUTES = 128
+EDITED = ", con tus cambios"
+SHARED_LABEL = "Plan compartido por enlace"
 PROGRESS_FORMAT = "prereqflow-avance"
+LOAD_ORIGIN = (
+    "El valor de partida lo elegimos nosotros y no es una estimación: los estudios que encontramos no miden la "
+    "reprobación por crédito y varios no hallan efecto."
+)
 
 
 @dataclass(frozen=True)
@@ -45,23 +59,74 @@ class Choices:
     failure: Tuple[Tuple[str, int], ...] = ()
     weeks: int = 16
     starts_odd: bool = True
+    comfortable_credits: int = ASSUMED_COMFORTABLE_CREDITS
+    load_effect: int = round(ASSUMED_LOAD_EFFECT * 100)
 
     def assumptions(self) -> Assumptions:
         return Assumptions(
             default_failure=self.default_failure / 100,
             failure={code: percent / 100 for code, percent in self.failure},
             weekly_hours_per_credit=CREDIT_HOURS / self.weeks,
+            comfortable_credits=self.comfortable_credits,
+            load_effect=self.load_effect / 100,
         )
+
+    def loaded_failure(self, credits: int) -> str:
+        """Porcentaje de reprobar una materia sin editar en un semestre de esos créditos."""
+        loaded = effective_failure([self.default_failure / 100], [credits], self.comfortable_credits, self.load_effect / 100)
+        return number(100 * float(loaded[0, 0]))
+
+
+# El motor ocupa la CPU: dos cálculos a la vez dejan respirar a las demás sesiones.
+_ENGINE = threading.Semaphore(2)
 
 
 def cap_bounds(graph: PrereqGraph) -> Tuple[int, int]:
-    """Topes de créditos que se pueden pedir: del que admite la materia más grande a 40."""
-    return max((course.credits for course in graph.courses.values()), default=1), MAX_CREDIT_CAP
+    """Topes que se pueden pedir: desde el que admite las materias que van juntas hasta 40."""
+    low, seen = 1, set()
+    for start in graph.courses:
+        together, stack = 0, [start]
+        while stack:
+            code = stack.pop()
+            if code not in seen:
+                seen.add(code)
+                together += graph.courses[code].credits
+                stack.extend(graph.get_co_requisites(code))
+        low = max(low, together)
+    return min(low, MAX_CREDIT_CAP), MAX_CREDIT_CAP
 
 
 def default_cap(graph: PrereqGraph) -> int:
     low, high = cap_bounds(graph)
     return min(max(graph.credit_cap or DEFAULT_CAP, low), high)
+
+
+def cap_origin(graph: PrereqGraph) -> str:
+    """De dónde sale el tope con el que se abre el plan."""
+    cap = default_cap(graph)
+    if cap != graph.credit_cap:
+        return f"{cap} es un supuesto: el plan no dice cuántos se pueden matricular"
+    loads: Dict[int, int] = {}
+    for course in graph.courses.values():
+        if course.required and course.semester:
+            loads[course.semester] = loads.get(course.semester, 0) + course.credits
+    if cap == max(loads.values(), default=0):
+        return f"{cap} es lo que suma el semestre más cargado del plan, no un límite oficial de matrícula"
+    return f"{cap} es el que trae el plan; confirma en tu programa si es el oficial"
+
+
+def load_rule(choices: Choices) -> str:
+    """Qué hace la carga con la probabilidad de reprobar, con un ejemplo del propio estudiante."""
+    if not choices.load_effect:
+        return "La carga del semestre no influye en la probabilidad de reprobar."
+    if choices.credit_cap <= choices.comfortable_credits:
+        return f"Tu tope no pasa de {choices.comfortable_credits} créditos, así que la carga no cambia tu riesgo."
+    example = replace(choices, default_failure=choices.default_failure or Choices.default_failure)
+    return (
+        f"Hasta {choices.comfortable_credits} créditos por semestre la carga no influye. En uno de {choices.credit_cap}, "
+        f"una materia con {example.default_failure} % de probabilidad de reprobar pasa a "
+        f"{example.loaded_failure(choices.credit_cap)} %."
+    )
 
 
 def _whole(values: Sequence[str], low: int, high: int, default: int) -> int:
@@ -99,6 +164,8 @@ def read_choices(graph: PrereqGraph, params: Mapping[str, Sequence[str]]) -> Cho
         failure=tuple(sorted(failure.items())),
         weeks=_whole(params.get("w", ()), *WEEKS, Choices.weeks),
         starts_odd=list(params.get("n", ())) != ["2"],
+        comfortable_credits=_whole(params.get("c", ()), 1, MAX_CREDIT_CAP, Choices.comfortable_credits),
+        load_effect=_whole(params.get("i", ()), 0, MAX_LOAD_PERCENT, Choices.load_effect),
     )
 
 
@@ -114,6 +181,8 @@ def write_choices(graph: PrereqGraph, choices: Choices) -> Dict[str, List[str]]:
         "f": [f"{code}:{percent}" for code, percent in choices.failure],
         "w": [str(choices.weeks)] if choices.weeks != base.weeks else [],
         "n": [] if choices.starts_odd else ["2"],
+        "c": [str(choices.comfortable_credits)] if choices.comfortable_credits != base.comfortable_credits else [],
+        "i": [str(choices.load_effect)] if choices.load_effect != base.load_effect else [],
     }
     return {key: values for key, values in params.items() if values}
 
@@ -124,10 +193,16 @@ def dump_progress(graph: PrereqGraph, choices: Choices) -> str:
 
 
 def _json(raw: bytes) -> object:
+    if len(raw) > MAX_FILE_KB * 1024:
+        raise ValueError(f"El archivo pesa más de {MAX_FILE_KB} KB, el máximo que abrimos.")
     try:
-        return json.loads(raw.decode("utf-8-sig"))
+        data = json.loads(raw.decode("utf-8-sig"))
+        json.dumps(data, ensure_ascii=False).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("El archivo tiene caracteres dañados. Vuelve a escribir los nombres con tildes o símbolos raros.") from None
     except (ValueError, RecursionError):
         raise ValueError("El archivo no es un JSON válido. Revisa que lo hayas descargado completo.") from None
+    return data
 
 
 def parse_progress(graph: PrereqGraph, raw: bytes) -> Tuple[Choices, int]:
@@ -147,7 +222,7 @@ def parse_progress(graph: PrereqGraph, raw: bytes) -> Tuple[Choices, int]:
 
 
 def parse_plan(raw: bytes) -> Dict[str, object]:
-    """Contenido de un plan subido, ya validado.
+    """Contenido de un plan subido, ya validado y sin metadatos que la aplicación no usa.
 
     Raises:
         ValueError: Con una línea por cada error que impide planificar.
@@ -158,12 +233,45 @@ def parse_plan(raw: bytes) -> Dict[str, object]:
         errors = ["El plan no tiene materias."]
     if errors:
         raise ValueError("\n".join(errors))
+    for course in data["courses"]:
+        status = (course.get("metadata") or {}).get("requisite_status")
+        course["metadata"] = {"requisite_status": status} if isinstance(status, str) else {}
     return data
 
 
+class SharedPlans:
+    """Planes que se abren con un enlace: salen los menos usados y ninguna sesión ocupa más de ``OWN_PLANS``."""
+
+    def __init__(self) -> None:
+        self._plans: Dict[str, Tuple[str, set]] = {}
+        self._lock = threading.Lock()
+
+    def get(self, plan_id: str) -> Optional[str]:
+        with self._lock:
+            if plan_id not in self._plans:
+                return None
+            self._plans[plan_id] = self._plans.pop(plan_id)
+            return self._plans[plan_id][0]
+
+    def add(self, plan_id: str, text: str, owner: object) -> None:
+        with self._lock:
+            _, owners = self._plans.pop(plan_id, (text, set()))
+            self._plans[plan_id] = (text, owners | {owner})
+            while len(self._plans) > SHARED_PLANS:
+                del self._plans[next(iter(self._plans))]
+
+    def release(self, plan_id: str, owner: object) -> None:
+        """Quita el plan si nadie más lo subió."""
+        with self._lock:
+            if plan_id in self._plans:
+                self._plans[plan_id][1].discard(owner)
+                if not self._plans[plan_id][1]:
+                    del self._plans[plan_id]
+
+
 @st.cache_resource(show_spinner=False)
-def _shared_plans() -> Dict[str, Tuple[str, str]]:
-    return {}
+def _shared_plans() -> SharedPlans:
+    return SharedPlans()
 
 
 @st.cache_resource(show_spinner=False, max_entries=SHARED_PLANS)
@@ -172,13 +280,8 @@ def _graph(plan_id: str, _text: Optional[str]) -> PrereqGraph:
     return PrereqGraph.from_dict(json.loads(text))
 
 
-def _own_plan(plan_id: str) -> Optional[Tuple[str, str]]:
-    return st.session_state.own_plans.get(plan_id) or _shared_plans().get(plan_id)
-
-
 def load_plan(plan_id: str) -> PrereqGraph:
-    own = None if plan_id in PLAN_FILES else _own_plan(plan_id)
-    return _graph(plan_id, own[1] if own else None)
+    return _graph(plan_id, None if plan_id in PLAN_FILES else st.session_state.own_plans[plan_id][1])
 
 
 def plan_label() -> str:
@@ -187,18 +290,27 @@ def plan_label() -> str:
         return "Plan de la Universidad Tecnológica de Pereira"
     if st.session_state.plan_id in PLAN_FILES:
         return "Ejemplo ilustrativo, no es un plan oficial"
-    return _own_plan(st.session_state.plan_id)[0]
+    return st.session_state.own_plans[st.session_state.plan_id][0]
+
+
+def is_distributed() -> bool:
+    """Si el plan activo viene con la aplicación; los demás declaran sus propias fuentes."""
+    return st.session_state.plan_id in PLAN_FILES
 
 
 def start() -> None:
     """Prepara el estado: la URL solo se lee al abrir la sesión; después manda la sesión."""
     if "choices" not in st.session_state:
-        st.session_state.own_plans, st.session_state.saved = {}, {}
+        st.session_state.own_plans, st.session_state.saved, st.session_state.owner = {}, {}, object()
         params = {key: st.query_params.get_all(key) for key in st.query_params}
         plan_id = next(iter(params.get("plan", ())), UTP)
-        if plan_id not in PLAN_FILES and _own_plan(plan_id) is None:
-            st.toast("Ese plan ya no está en el servidor. Abrimos el de la UTP; súbelo de nuevo en Programa.")
-            plan_id, params = UTP, {}
+        if plan_id not in PLAN_FILES:
+            text = _shared_plans().get(plan_id)
+            if text is None:
+                st.toast("Ese plan ya no está en el servidor. Abrimos el de la UTP; súbelo de nuevo en Programa.")
+                plan_id, params = UTP, {}
+            else:
+                st.session_state.own_plans[plan_id] = (SHARED_LABEL, text)
         st.session_state.plan_id = plan_id
         st.session_state.choices = read_choices(load_plan(plan_id), params)
     params = write_choices(graph(), st.session_state.choices)
@@ -255,24 +367,29 @@ def open_plan(plan_id: str) -> None:
 
 
 def add_plan(data: Mapping[str, object], label: str, keep_choices: bool = False) -> None:
-    """Abre un plan validado y lo deja en memoria, nunca en disco."""
+    """Abre un plan validado y lo deja en memoria, nunca en disco. La sesión conserva el activo y los 3 últimos."""
     text = json.dumps(data, ensure_ascii=False)
-    plan_id = "p" + hashlib.sha256(text.encode("utf-8", "surrogatepass")).hexdigest()[:16]
-    shared = _shared_plans()
-    shared[plan_id] = st.session_state.own_plans[plan_id] = (label, text)
-    while len(shared) > SHARED_PLANS:
-        shared.pop(next(iter(shared)), None)
+    plan_id = "p" + hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+    own, owner = st.session_state.own_plans, st.session_state.owner
     params = write_choices(graph(), choices())
+    own.pop(plan_id, None)
+    own[plan_id] = (label, text)
+    _shared_plans().add(plan_id, text, owner)
     open_plan(plan_id)
+    for old in list(own)[:-OWN_PLANS]:
+        del own[old]
+        st.session_state.saved.pop(old, None)
+        _shared_plans().release(old, owner)
     if keep_choices:
         st.session_state.choices = read_choices(graph(), params)
 
 
-@st.cache_resource(show_spinner="Calculando tus rutas", max_entries=128)
+@st.cache_resource(show_spinner="Calculando tus rutas", max_entries=CACHED_ROUTES)
 def _routes(plan_id: str, key: Choices, _graph: PrereqGraph) -> Tuple[Route, ...]:
-    return compute_routes(
-        _graph, key.completed, key.electives, key.credit_cap, key.assumptions(), key.starts_odd
-    )
+    with _ENGINE:
+        return compute_routes(
+            _graph, key.completed, key.electives, key.credit_cap, key.assumptions(), key.starts_odd
+        )
 
 
 def routes() -> Tuple[Route, ...]:
@@ -288,11 +405,12 @@ def current_route() -> Route:
     return next(route for route in routes() if route.id == choices().route)
 
 
-@st.cache_resource(show_spinner=False, max_entries=128)
+@st.cache_resource(show_spinner=False, max_entries=CACHED_ROUTES)
 def _repeat(plan_id: str, key: Choices, code: str, _graph: PrereqGraph, _route: Route) -> Route:
-    return simulate_repeat(
-        _graph, _route, code, key.completed, key.electives, key.credit_cap, key.assumptions(), key.starts_odd
-    )
+    with _ENGINE:
+        return simulate_repeat(
+            _graph, _route, code, key.completed, key.electives, key.credit_cap, key.assumptions(), key.starts_odd
+        )
 
 
 def repeat(code: str) -> Route:
@@ -308,9 +426,6 @@ def _report(plan_id: str, _graph: PrereqGraph) -> Tuple[List[str], List[Finding]
 def report() -> Tuple[List[str], List[Finding]]:
     """Avisos y diagnóstico del plan activo."""
     return _report(st.session_state.plan_id, graph())
-
-
-EDITED = ", con tus cambios"
 
 
 def edit_plan(data: Dict[str, object]) -> None:

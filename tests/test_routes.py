@@ -11,7 +11,9 @@ import pytest
 from prereqflow.graph import PrereqGraph
 from prereqflow.io import load_graph_from_json
 from prereqflow.models import Course, ElectiveRule
-from prereqflow.routes import Assumptions, compute_routes, simulate_repeat, unit_label
+from prereqflow.routes import (
+    Assumptions, _balanced, _Candidate, _fast, _safe, compute_routes, finish_probability, simulate_repeat, unit_label,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 UTP_JSON = ROOT / "data" / "utp_sistemas.json"
@@ -63,7 +65,8 @@ def options(graph, name):
 
 
 def offered(course, number, next_term_is_odd):
-    return course.is_offered_in_semester(number if next_term_is_odd else number + 1)
+    parity = 1 if (number % 2 == 1) == next_term_is_odd else 2
+    return course.semester_offered is None or parity in course.semester_offered
 
 
 def fewest_semesters(graph, completed, cap, next_term_is_odd):
@@ -200,7 +203,7 @@ def test_utp_routes_are_three_real_options(cap, lengths):
     assert tuple(len(route.semesters) for route in routes) == lengths
     assert fast.proven_minimum and not safe.proven_minimum
     assert fast.peak_weekly_hours > balanced.peak_weekly_hours > safe.peak_weekly_hours
-    assert fast.on_plan_probability < balanced.on_plan_probability < safe.on_plan_probability
+    assert fast.expected_repeated_credits > balanced.expected_repeated_credits > safe.expected_repeated_credits
     assert fast.median_semesters <= balanced.median_semesters <= safe.median_semesters
     for route in routes:
         assert route.credit_cap == max(s.credits for s in route.semesters) <= cap
@@ -218,7 +221,7 @@ def test_longer_routes_do_not_end_in_an_almost_empty_semester(cap):
     graph = load_graph_from_json(UTP_JSON)
     completed = [code for code, course in graph.courses.items() if course.required and course.semester <= 4]
     fast, balanced, safe = compute_routes(graph, completed, credit_cap=cap, runs=800)
-    assert len(fast.semesters) < len(balanced.semesters) < len(safe.semesters)
+    assert len(fast.semesters) < len(balanced.semesters) <= len(safe.semesters)
     for route in (balanced, safe):
         assert route.semesters[-1].credits * 4 >= max(s.credits for s in route.semesters)
 
@@ -231,6 +234,72 @@ def test_semester_figures_follow_the_assumptions():
     assert semester.weekly_hours == 18
     assert semester.expected_repeated_credits == pytest.approx(4 * 0.5 + 2 * 0.1)
     assert semester.clean_probability == pytest.approx(0.5 * 0.9)
+
+
+def test_semester_figures_grow_with_the_load():
+    graph = make_graph([("A", 3), ("B", 3)])
+    assumptions = Assumptions(default_failure=0.1, comfortable_credits=4, load_effect=0.5)
+    (semester,) = compute_routes(graph, credit_cap=6, assumptions=assumptions)[0].semesters
+    # odds 1/9 · 1,5² = 0,25, es decir, p = 0,2
+    assert semester.expected_repeated_credits == pytest.approx(6 * 0.2)
+    assert semester.clean_probability == pytest.approx(0.8 ** 2)
+
+
+def test_route_figures_of_a_single_course():
+    route = compute_routes(make_graph([("A", 4)]), assumptions=Assumptions(default_failure=0.2))[0]
+    # P(T <= t) = 1 - 0,2^t: 0,80 y 0,96; repite 4 · 0,2 / 0,8 = 1 crédito
+    assert (route.median_semesters, route.likely_semesters) == (1, 2)
+    assert [finish_probability(route, t) for t in (0, 1, 2)] == pytest.approx([0, 0.8, 0.96], abs=0.03)
+    assert route.on_plan_probability == finish_probability(route, 1)
+    assert route.expected_repeated_credits == pytest.approx(1, abs=0.2)
+
+
+def candidate(name, semesters=10, peak=15, danger=2.0, finish=11.0, repeated=10.0, on_time=0.5):
+    return _Candidate((name,), semesters, peak, danger, finish, repeated, on_time)
+
+
+def test_fast_ignores_differences_under_a_tenth_of_a_semester():
+    options = [
+        candidate(1, finish=11.0, danger=3), candidate(2, finish=11.08, danger=2),
+        candidate(3, finish=11.2, danger=1), candidate(4, semesters=11, finish=10, danger=0),
+    ]
+    assert _fast(options).planned == (2,)
+
+
+def test_safe_repeats_less_and_only_then_looks_at_the_deadline():
+    options = [
+        candidate(1, repeated=10.0, on_time=0.2), candidate(2, repeated=10.15, on_time=0.5),
+        candidate(3, repeated=10.3, on_time=0.9),
+    ]
+    assert _safe(options).planned == (2,)
+
+
+def test_balanced_takes_the_least_danger_among_almost_equal_distances():
+    # Distancias al ideal: 1; 1; 0,559; 0,595; 0,682
+    options = [
+        candidate(1, finish=10, peak=18, danger=3.0), candidate(2, finish=12, peak=14, danger=1.0),
+        candidate(3, finish=11, peak=15, danger=1.5), candidate(4, finish=11.1, peak=15, danger=1.4),
+        candidate(5, finish=11.3, peak=15, danger=1.3),
+    ]
+    assert _balanced(options).planned == (4,)
+
+
+@pytest.mark.parametrize("effect", [0, 0.01, 0.05, 0.3])
+@pytest.mark.parametrize("name", ["data/utp_sistemas", "examples/ingenieria_electronica", "examples/biologia"])
+def test_safe_is_the_safest_of_the_three_at_a_common_deadline(name, effect):
+    routes = compute_routes(load_graph_from_json(ROOT / f"{name}.json"), assumptions=Assumptions(load_effect=effect))
+    safe, deadline = routes[2], max(len(route.semesters) for route in routes)
+    limit = 1.02 * min(route.expected_repeated_credits for route in routes) + 1e-6
+    assert safe.expected_repeated_credits <= limit
+    for route in routes:
+        if route.expected_repeated_credits <= limit:
+            assert finish_probability(route, deadline) <= finish_probability(safe, deadline)
+
+
+def test_the_fast_route_can_also_be_the_safest():
+    graph = load_graph_from_json(UTP_JSON)
+    fast, _, safe = compute_routes(graph, credit_cap=21, assumptions=Assumptions(load_effect=0))
+    assert safe.id == "safe" and safe.semesters == fast.semesters
 
 
 def test_without_failures_every_route_keeps_its_promise():
@@ -268,14 +337,23 @@ def test_key_courses_name_what_they_open_and_what_they_delay():
     assert key.code == "IS105"
     assert (key.opens_courses, key.opens_credits) == (16, 55)
     assert key.reasons[0] == "Abre 16 materias, empezando por Programación II."
-    assert key.reasons[1].startswith("Si la repites, tu grado se corre 0,")
-    assert key.delay > 0.1
+    assert key.failure == pytest.approx(0.114, abs=0.0005)
     for route in routes:
         for semester in route.semesters:
             assert len(semester.key_courses) <= 3
             for item in semester.key_courses:
                 assert item.code in graph.courses and item.code in semester.courses
                 assert item.reasons
+
+
+@pytest.mark.parametrize("offer, delay, text", [(None, 1, "1 semestre."), ("odd", 2, "2 semestres.")])
+def test_key_course_says_the_delay_that_repeating_it_guarantees(offer, delay, text):
+    for first, other in (("A", "Z"), ("Z", "A")):
+        graph = make_graph([(first, 3, {"semester_offered": offer}), (other, 3), ("M", 3)], [("M", first)])
+        semester = compute_routes(graph, credit_cap=6)[0].semesters[0]
+        (key,) = semester.key_courses
+        assert (key.code, key.delay) == (first, delay)
+        assert key.reasons[:2] == ("Abre Materia M.", f"Si la repites, tu grado se corre al menos {text}")
 
 
 def test_flat_semester_has_no_key_courses_until_a_risk_is_raised():
@@ -306,14 +384,13 @@ def test_repeating_a_course_replans_within_the_cap():
     assert len(spare.semesters) == len(route.semesters) == 3
 
 
-def test_repeating_uses_the_students_cap_to_catch_up():
-    graph = make_graph([("A", 3), ("B", 3), ("C", 3), ("D", 3)])
-    safe = compute_routes(graph, credit_cap=6)[2]
-    assert [s.credits for s in safe.semesters] == [6, 6] or [s.credits for s in safe.semesters] == [3, 3, 3, 3]
-    first = safe.semesters[0].courses[0]
-    repeated = simulate_repeat(graph, safe, first, credit_cap=9)
-    assert len(repeated.semesters) == len(safe.semesters)
-    assert max(s.credits for s in repeated.semesters) > safe.credit_cap
+def test_repeating_keeps_the_announced_load():
+    graph, routes = utp_routes(21)
+    safe = routes[2]
+    assert safe.credit_cap < 21
+    repeated = simulate_repeat(graph, safe, "IS105", credit_cap=21)
+    assert max(s.credits for s in repeated.semesters) <= safe.credit_cap == repeated.credit_cap
+    assert repeated.expected_repeated_credits > safe.expected_repeated_credits
 
 
 def test_repeat_rejects_foreign_courses_and_routes():
@@ -347,6 +424,19 @@ def test_mandatory_course_inside_a_group_is_taken_and_does_not_fill_the_slot():
     assert compute_routes(graph, credit_cap=4)[0].minimum_semesters == 1
     with pytest.raises(ValueError, match="«Libre» pide 1 materias"):
         compute_routes(make_graph([("A", 1, {"elective_group": "Libre"})], groups={"Libre": 1}))
+
+
+def test_electives_that_depend_on_another_group_are_resolved_in_any_order():
+    basic = {"required": False, "elective_group": "Básica"}
+    for name in ("Avanzada", "Zeta"):
+        advanced = {"required": False, "elective_group": name}
+        graph = make_graph(
+            [("A1", 1, basic), ("R3", 3, basic), ("H3", 3, basic), ("R4", 3, advanced), ("H4", 3, advanced)],
+            [("R4", "R3"), ("H4", "H3")], {"Básica": 1, name: 1},
+        )
+        fast = compute_routes(graph)[0]
+        assert [s.courses for s in fast.semesters] == [("Básica#1",), (f"{name}#1",)]
+        assert fast.semesters[0].credits == 3
 
 
 def test_unit_label_reads_courses_and_slots():
@@ -399,6 +489,24 @@ def test_unknown_codes_and_impossible_rates_are_rejected():
         compute_routes(graph, completed=["ZZ"])
     with pytest.raises(ValueError, match="debe estar entre 0 % y 95 %"):
         compute_routes(graph, assumptions=Assumptions(failure={"A": 1.0}))
+    with pytest.raises(ValueError, match="El efecto de la carga debe estar entre 0 % y 100 %"):
+        compute_routes(graph, assumptions=Assumptions(load_effect=-0.1))
+
+
+@pytest.mark.parametrize("size, cap, failure", [(500, 1, 0.95), (500, 1, 0.1), (500, 40, 0.95), (101, 1, 0.0)])
+def test_too_many_credits_are_rejected_before_simulating(size, cap, failure, monkeypatch):
+    monkeypatch.setattr("prereqflow.routes.simulate", None)
+    graph = make_graph([(f"C{i}", 1) for i in range(size)])
+    with pytest.raises(ValueError, match="puede pasar de 100 semestres"):
+        compute_routes(graph, credit_cap=cap, assumptions=Assumptions(default_failure=failure))
+
+
+def test_an_endless_chain_is_rejected_before_simulating(monkeypatch):
+    monkeypatch.setattr("prereqflow.routes.simulate", None)
+    codes = [f"C{i}" for i in range(101)]
+    graph = make_graph([(code, 1) for code in codes], zip(codes[1:], codes))
+    with pytest.raises(ValueError, match="puede pasar de 100 semestres"):
+        compute_routes(graph, credit_cap=40, assumptions=Assumptions(default_failure=0))
 
 
 def test_same_result_with_any_hash_seed():

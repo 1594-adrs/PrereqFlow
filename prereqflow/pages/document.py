@@ -8,10 +8,11 @@ from typing import List, Tuple
 from ..diagnosis import SOURCED_STATUS
 from ..graph import PrereqGraph
 from ..routes import CREDIT_HOURS, CREDIT_HOURS_SOURCE, Route, unit_label
-from ..state import ROUTE_NAMES, Choices
-from ..style import courses, credits, number, percent, semesters, span
+from ..state import LOAD_ORIGIN, ROUTE_NAMES, Choices, cap_origin, default_cap, load_rule
+from ..style import courses, credits, number, realistic, semesters
 
 SOURCE_LABELS = {"plan_page": "Página del plan de estudios", "brochure_2021": "Folleto del programa, 2021"}
+DECLARED = "Fuente declarada en el archivo"
 MONTHS = (
     "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
     "agosto", "septiembre", "octubre", "noviembre", "diciembre",
@@ -41,10 +42,10 @@ a { color: #126782; overflow-wrap: anywhere; }
 """
 
 
-def sources(graph: PrereqGraph) -> List[Tuple[str, str]]:
-    """Enlaces a los documentos que declara el plan."""
+def sources(graph: PrereqGraph, distributed: bool) -> List[Tuple[str, str]]:
+    """Enlaces que declara el plan; solo los de planes que trae la aplicación llevan nombre de documento."""
     return [
-        (SOURCE_LABELS.get(key, "Fuente declarada en el archivo"), url.rstrip(".,;)"))
+        (SOURCE_LABELS.get(key, DECLARED) if distributed else DECLARED, url.rstrip(".,;)"))
         for key, value in graph.source.items() if isinstance(value, str)
         for url in re.findall(r"https?://[^\s\"'<>]+", value)
     ]
@@ -87,7 +88,9 @@ def _semester_row(graph: PrereqGraph, semester) -> str:
     )
 
 
-def route_document(graph: PrereqGraph, route: Route, choices: Choices, label: str, today: date) -> str:
+def route_document(
+    graph: PrereqGraph, route: Route, choices: Choices, label: str, today: date, distributed: bool = False
+) -> str:
     """Documento autocontenido de una o dos páginas con la ruta, sus supuestos y sus fuentes."""
     program = escape(graph.program or "Plan de estudios")
     start = "Desde el primer semestre."
@@ -96,22 +99,23 @@ def route_document(graph: PrereqGraph, route: Route, choices: Choices, label: st
     own = "".join(
         f"<li>{escape(unit_label(graph, code))}: {value} % de probabilidad de reprobarla.</li>" for code, value in choices.failure
     )
+    cap = cap_origin(graph) if choices.credit_cap == default_cap(graph) else f"{choices.credit_cap}, elegido por ti"
     norm = re.search(r"https?://\S+", CREDIT_HOURS_SOURCE).group()
     links = "".join(
         f'<li>{escape(name)}: <a href="{escape(url)}">{escape(url)}</a></li>'
-        for name, url in sources(graph) + [("Horas por crédito, Decreto 1330 de 2019", norm)]
+        for name, url in sources(graph, distributed) + [("Horas por crédito, Decreto 1330 de 2019", norm)]
     )
     facts = (
+        ("Lo realista", realistic(route)),
         ("Si apruebas todo", semesters(len(route.semesters))),
-        ("Grado probable", f"en {span(route.median_semesters, route.likely_semesters)} semestres"),
-        ("Cumplir el plazo", percent(route.on_plan_probability)),
+        ("Repites en promedio", f"{number(route.expected_repeated_credits)} créditos"),
         ("Semestre más exigente", f"{number(route.peak_weekly_hours)} h por semana"),
         ("Tope", f"{choices.credit_cap} créditos"),
     )
     return (
         f'<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
         f"<title>Ruta {ROUTE_NAMES[route.id]}, {program}</title><style>{_STYLE}</style></head><body>"
-        f"<h1>Tu ruta {ROUTE_NAMES[route.id]}: {semesters(len(route.semesters))}{' por cursar' if choices.completed else ''}</h1>"
+        f"<h1>Tu ruta {ROUTE_NAMES[route.id]}: lo realista es terminar en {realistic(route)}{' más' if choices.completed else ''}</h1>"
         f"<p>{program}. {escape(label)}. {today.day} de {MONTHS[today.month - 1]} de {today.year}. "
         f"{start}</p>"
         f"<dl>{''.join(f'<div><dt>{name}</dt><dd>{value}</dd></div>' for name, value in facts)}</dl>"
@@ -120,8 +124,10 @@ def route_document(graph: PrereqGraph, route: Route, choices: Choices, label: st
         f"<tbody>{''.join(_semester_row(graph, semester) for semester in route.semesters)}</tbody></table>"
         "<h2>Supuestos</h2><ul>"
         f"<li>{choices.default_failure} % de probabilidad de reprobar cada materia. Es un supuesto, no una estadística.</li>{own}"
+        f"<li>{load_rule(choices)} {LOAD_ORIGIN}</li>"
+        f"<li>Tope de créditos por semestre: {escape(cap)}.</li>"
         f"<li>{CREDIT_HOURS} horas de trabajo por crédito, repartidas en {choices.weeks} semanas.</li>"
-        "<li>El grado probable sale de simular la ruta con esos supuestos: en el primer semestre indicado ya terminó "
+        "<li>Lo realista sale de simular la ruta con esos supuestos: en el primer semestre indicado ya terminó "
         "la mitad de las simulaciones y en el segundo, 9 de cada 10.</li>"
         f"{''.join(f'<li>{escape(item)}</li>' for item in data_assumptions(graph))}</ul>"
         f"<h2>Fuentes</h2><ul>{links}</ul>"

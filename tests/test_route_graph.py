@@ -37,6 +37,7 @@ def make_route(*semesters, keys=()):
     return Route(
         id="fast", semesters=plans, minimum_semesters=1, proven_minimum=True, graduation={1: 1.0},
         median_semesters=1, likely_semesters=1, on_plan_probability=1.0, peak_weekly_hours=0.0, credit_cap=18,
+        expected_repeated_credits=0.0,
     )
 
 
@@ -142,14 +143,6 @@ def test_completed_courses_are_named_but_not_drawn():
     assert page.data["edges"] == []
 
 
-def test_selected_course_and_unknown_selection():
-    graph = make_graph({"A": "Uno", "B": "Dos"}, [("B", "A")])
-    route = make_route(["A"], ["B"], ["B"])
-    assert Page(route_graph_html(graph, route, selected="B")).data["selected"] == 1
-    assert Page(route_graph_html(graph, route, selected="X")).data["selected"] == -1
-    assert Page(route_graph_html(graph, route)).data["selected"] == -1
-
-
 def test_empty_route_and_empty_semester():
     graph = make_graph({"A": "Uno"})
     assert Page(route_graph_html(graph, make_route())).cards == []
@@ -171,7 +164,7 @@ def test_text_from_a_file_stays_text(evil):
     graph.elective_groups = {evil: ElectiveRule(1)}
     key = KeyCourse(code="B", reasons=(f"Destaca {evil}",), opens_courses=1, opens_credits=3, delay=0.0, failure=0.1)
     route = make_route(["B"], [last, f"{evil}#1"], keys=[key])
-    page = Page(route_graph_html(graph, route, completed=[f"A{evil}"], selected=evil))
+    page = Page(route_graph_html(graph, route, completed=[f"A{evil}"]))
     assert sorted(card["b"] for card in page.cards) == sorted([names["B"], names[last], evil])
     assert {card["small"] for card in page.cards} == {"B", last, "Electiva"}
     assert page.data["approved"] == {"0": [evil]}
