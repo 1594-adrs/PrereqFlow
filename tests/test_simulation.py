@@ -198,6 +198,17 @@ def test_simulation_stops_at_the_horizon():
         simulate(problem, np.array([[1]]), luck_for(problem, {"A": MAX_SEMESTERS + 1}), np.array(4))
 
 
+def test_a_few_endless_runs_count_as_the_horizon_and_many_are_an_error():
+    problem = single(0.5)
+    luck = np.zeros((1, 100), dtype=np.float32)
+    luck[0, :5] = 1e6
+    finish, _ = simulate(problem, np.array([[1]]), luck, np.array(4))
+    assert finish.tolist() == [MAX_SEMESTERS] * 5 + [1] * 95
+    luck[0, 5] = 1e6
+    with pytest.raises(ValueError, match="puede pasar de 100 semestres"):
+        simulate(problem, np.array([[1]]), luck, np.array(4))
+
+
 def test_offer_follows_the_calendar_and_not_the_plan_number():
     graph = PrereqGraph()
     graph.add_course(Course(code="A", name="A", semester_offered="odd"))

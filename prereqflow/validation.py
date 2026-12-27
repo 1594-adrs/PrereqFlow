@@ -12,7 +12,7 @@ from typing import Dict, List, Set, Tuple
 
 from .graph import PrereqGraph
 
-MAX_COURSES = 500
+MAX_COURSES = 150
 MAX_RELATIONS = 3000
 MAX_CREDIT_CAP = 40
 MAX_CODE_LENGTH = 40

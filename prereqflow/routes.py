@@ -121,6 +121,9 @@ def minimum_semesters(problem: Problem, credit_cap: int) -> int:
     intervalo de semestres (también solo lo impar o solo lo par) no supera
     su cupo de créditos. Los cupos de electiva cuentan con su opción más
     liviana y sin requisitos.
+
+    Raises:
+        ValueError: Si pasa de MAX_SEMESTERS.
     """
     groups = [[c for c in group if c not in problem.slots] for group in problem.groups]
     groups = [group for group in groups if group]
@@ -136,6 +139,7 @@ def minimum_semesters(problem: Problem, credit_cap: int) -> int:
         earliest.append(start if terms[g][start % 2] else start + 1)
     total = max([math.ceil((sum(load) + slots) / credit_cap)] + earliest)
     while True:
+        check_horizon(total)
         latest = [total] * len(groups)
         for g in reversed(range(len(groups))):
             if not terms[g][latest[g] % 2]:
@@ -224,7 +228,7 @@ def _simulate_plans(
     """Semestre de grado y créditos repetidos (planes × corridas), con la misma suerte para todos los planes."""
     runs = luck.shape[1]
     finish, repeated = simulate(
-        problem, np.repeat(np.array(plans).T, runs, axis=1), np.tile(luck, len(plans)), np.repeat(loads, runs)
+        problem, np.array(plans).T, np.tile(luck, len(plans)), np.array(loads)
     )
     return finish.reshape(-1, runs), repeated.reshape(-1, runs)
 
@@ -253,7 +257,11 @@ def _candidates(problem: Problem, credit_cap: int, minimum: int, luck: np.ndarra
     largest = max(int(credits[list(group)].sum()) for group in problem.groups)
     for cap in range(max(largest, math.ceil(credits.sum() / longest)), credit_cap + 1):
         for semesters in (None, *range(fastest, longest + 1)):
-            danger_cap = math.inf if semesters is None else 1.1 * danger.sum() / semesters
+            danger_cap = math.inf
+            if semesters is not None:
+                average = danger.sum() / semesters
+                # Con menos margen, la materia más temida quedaría sola en su semestre.
+                danger_cap = max(1.1 * average, danger.max() + average / 2)
             found |= {_schedule(problem, order, cap, danger_cap) for order in orders}
     by_semester = {planned: np.bincount(planned, credits) for planned in sorted(found) if max(planned) <= longest}
     plans = [
@@ -530,7 +538,6 @@ def compute_routes(
             for name in ("fast", "balanced", "safe")
         )
     minimum = minimum_semesters(problem, credit_cap)
-    check_horizon(minimum)
     candidates = _candidates(problem, credit_cap, minimum, luck)
     front = _front(candidates)
     chosen = {"fast": _fast(front), "balanced": _balanced(front), "safe": _safe(candidates)}

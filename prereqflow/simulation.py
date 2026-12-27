@@ -16,6 +16,7 @@ from .graph import PrereqGraph
 MAX_FAILURE = 0.95
 MAX_LOAD_EFFECT = 1.0
 MAX_SEMESTERS = 100
+MAX_UNFINISHED = 0.05
 SEED = 0
 OTHER_ELECTIVES = " Elige tú las electivas: con otra de más créditos quizá sí se pueda."
 
@@ -328,9 +329,73 @@ def check_horizon(semesters: float) -> None:
     """Corta los planes que no terminan en un tiempo humano, para no gastar CPU en ellos."""
     if semesters > MAX_SEMESTERS:
         raise ValueError(
-            f"Con estos riesgos y este tope, la carrera puede pasar de {MAX_SEMESTERS} semestres. "
-            "Baja la probabilidad de reprobar o cuánto influye la carga."
+            f"Con estos datos la carrera puede pasar de {MAX_SEMESTERS} semestres. "
+            "Baja los riesgos que pusiste; si tu tope de créditos es muy bajo, súbelo."
         )
+
+
+def _at_least(number: Sequence[int], value: int, runs: int) -> int:
+    """Corridas de ``runs`` en las que ``number`` llega a ``value``."""
+    if value >> len(number):
+        return 0
+    reached = runs
+    for digit, bits in enumerate(number):
+        reached = reached & bits if value >> digit & 1 else reached | bits
+    return reached & runs
+
+
+def _subtract(number: List[int], value: int, runs: int) -> None:
+    """Resta ``value`` a ``number`` en las corridas de ``runs``; todas deben tenerlo."""
+    borrow = digit = 0
+    while borrow or value >> digit:
+        if value >> digit & 1:
+            change = runs ^ borrow
+            number[digit] ^= change
+            borrow |= change & number[digit]
+        else:
+            number[digit] ^= borrow
+            borrow &= number[digit]
+        digit += 1
+
+
+def _needs(
+    group: Sequence[int], credits: Sequence[int], waiting: Sequence[int], ready: int
+) -> Iterable[Tuple[int, int]]:
+    """Créditos que pide el grupo y corridas que los piden: quien ya aprobó una parte solo cursa el resto."""
+    if len(group) == 1:
+        return ((credits[group[0]], ready),)
+    needs = {0: ready}
+    for c in group:
+        split: Dict[int, int] = {}
+        for need, runs in needs.items():
+            repeats = runs & waiting[c]
+            split[need] = split.get(need, 0) | runs ^ repeats
+            split[need + credits[c]] = split.get(need + credits[c], 0) | repeats
+        needs = split
+    del needs[0]
+    return needs.items()
+
+
+def _earned(problem: Problem, waiting: Sequence[int], everyone: int) -> List[int]:
+    """Créditos aprobados de cada corrida: todos menos los que le faltan."""
+    total = problem.earned + sum(problem.credits)
+    earned = [everyone * (total >> digit & 1) for digit in range(total.bit_length())]
+    for credits, runs in zip(problem.credits, waiting):
+        if runs:
+            _subtract(earned, credits, runs)
+    return earned
+
+
+def _flags(sets: Sequence[int], runs: int) -> np.ndarray:
+    """Conjuntos de corridas como filas de 0 y 1."""
+    width = runs // 8 + 1
+    raw = b"".join(runs_in.to_bytes(width, "little") for runs_in in sets)
+    return np.unpackbits(np.frombuffer(raw, dtype=np.uint8).reshape(-1, width), axis=1, count=runs, bitorder="little")
+
+
+def _sets(flags: np.ndarray) -> List[int]:
+    """Inversa de ``_flags``."""
+    return [int.from_bytes(row.tobytes(), "little") for row in np.packbits(flags, axis=1, bitorder="little")]
 
 
 def simulate(
@@ -348,82 +413,115 @@ def simulate(
     materias si caben. Nadie se gradúa antes de lo planeado: ese margen no
     se cuenta como ganancia.
 
+    Cada conjunto de corridas es un entero con un bit por corrida, y el cupo
+    son varios enteros, uno por cifra binaria: una operación de Python avanza
+    todas las corridas a la vez. La suerte se gasta con NumPy solo en quienes
+    reprueban o ya reprobaron esa materia.
+
     Args:
         problem: Instancia a simular.
-        planned: Semestre de cada unidad en la ruta (unidades × corridas, o
-            una sola columna si todas siguen la misma).
+        planned: Semestre de cada unidad en cada ruta (unidades × rutas). Las
+            corridas se reparten en bloques iguales y seguidos, uno por ruta.
         luck: Resultado de ``draw_luck``; con ceros nadie reprueba.
-        route_cap: Carga máxima de la ruta (por corrida o común).
+        route_cap: Carga máxima de cada ruta, o una común.
         trace: Si se pasa, recibe las unidades cursadas por la primera
             corrida en cada semestre.
         repeat: Unidad que todos reprueban la primera vez, además de lo que
             diga su suerte.
 
     Raises:
-        ValueError: Si alguna corrida pasa de MAX_SEMESTERS.
+        ValueError: Si más de MAX_UNFINISHED de las corridas pasa de
+            MAX_SEMESTERS; las demás que pasen se cuentan ahí.
     """
-    kind = np.int8 if problem.risk.shape[1] <= 127 else np.int16
-    route_cap = np.asarray(route_cap, dtype=kind)
     with np.errstate(divide="ignore"):
         cost = -np.log(problem.risk).astype(np.float32)
     count, runs = luck.shape
+    routes = planned.shape[1]
+    size = runs // routes
+    everyone = (1 << runs) - 1
+    blocks = [(1 << size) - 1 << route * size for route in range(routes)]
+    caps = np.broadcast_to(route_cap, routes)
+    top = np.repeat(caps, size).astype(np.int16)
+    full = [sum(block for cap, block in zip(caps.tolist(), blocks) if cap >> d & 1) for d in range(int(caps.max()).bit_length())]
+    starts: Dict[Tuple[int, int], int] = {}
+    for unit, semesters in enumerate(planned.tolist()):
+        for number, block in zip(semesters, blocks):
+            starts[unit, number] = starts.get((unit, number), 0) | block
+    # El riesgo no baja con la carga: quien reprueba con una carga reprueba con cualquiera mayor.
+    steps = [0] + [n for n in range(1, int(caps.max()) + 1) if (cost[:, n] != cost[:, n - 1]).any()]
+    unlucky = [_sets(luck > cost[:, n:n + 1]) for n in steps]
     left = luck.copy()
-    done = np.zeros((count, runs), dtype=bool)
-    late = np.zeros(runs, dtype=bool)
-    untouched = np.ones(runs, dtype=bool)
-    finish = np.zeros(runs, dtype=np.int16)
-    earned = np.full(runs, problem.earned, dtype=np.int32)
-    needs_credits = any(problem.minimum_credits)
+    credits, before = problem.credits, problem.prerequisites
+    waiting, fresh, done, due = [everyone] * count, [everyone] * count, [0] * count, [0] * count
+    untouched = everyone
     studied = np.zeros(runs, dtype=np.int32)
     pending = [problem.groups[g] for g in problem.priority]
-    semester = 0
+    late = semester = left_over = 0
+    unfinished = []
     while pending:
+        if semester == MAX_SEMESTERS and left_over.bit_count() <= MAX_UNFINISHED * runs:
+            break
         semester += 1
         check_horizon(semester)
-        load = np.zeros(runs, dtype=kind)
-        taken: List[Tuple[int, np.ndarray]] = []
+        room = list(full)
+        earned: List[int] = []
+        taken: List[Tuple[int, int]] = []
         for group in pending:
-            members = [(c, ~done[c]) for c in group]
-            ready = members[0][1].copy()
-            for _, waiting in members[1:]:
-                ready |= waiting
-            for c, waiting in members:
-                able = None if problem.offered[c][semester % 2] else np.zeros(runs, dtype=bool)
-                for p in problem.prerequisites[c]:
-                    able = done[p] if able is None else able & done[p]
-                if problem.minimum_credits[c]:
-                    enough = earned >= problem.minimum_credits[c]
-                    able = enough if able is None else able & enough
-                if able is not None:
-                    ready &= able if len(group) == 1 else able | ~waiting
-            if not ready.any():
+            first = group[0]
+            due[first] |= starts.get((first, semester), 0)
+            ready = due[first] | late
+            for c in group:
+                able = ready & waiting[c] if problem.offered[c][semester % 2] else 0
+                for p in before[c]:
+                    able &= done[p]
+                if able and problem.minimum_credits[c]:
+                    earned = earned or _earned(problem, waiting, everyone)
+                    able = _at_least(earned, problem.minimum_credits[c], able)
+                ready = able if len(group) == 1 else ready & (able | done[c])
+            if not ready:
                 continue
-            if len(group) == 1:
-                need = kind(problem.credits[group[0]])
-            else:
-                need = sum(waiting.view(np.int8) * kind(problem.credits[c]) for c, waiting in members)
-            ready &= load <= route_cap - need
-            due = planned[group[0]] <= semester
-            if not due.all():
-                ready &= due | late
-            load += ready.view(np.int8) * need
-            taken += [(c, ready if len(group) == 1 else ready & waiting) for c, waiting in members]
-        studied += load
-        finished = np.zeros(runs, dtype=bool)
-        for c, takes in taken:
-            counts = takes
-            if c == repeat:
-                counts = takes & ~untouched
-                untouched &= ~takes
-            left[c] -= np.where(counts, cost[c][load], 0)
-            passed = counts & (left[c] <= 0)
-            late |= takes ^ passed
-            done[c] |= passed
-            finished |= passed
-            if needs_credits:
-                earned += passed * problem.credits[c]
-        finish[finished] = semester
+            for need, takers in _needs(group, credits, waiting, ready):
+                takers = _at_least(room, need, takers)
+                if takers:
+                    _subtract(room, need, takers)
+                    taken += [(c, takers & waiting[c]) for c in group] if len(group) > 1 else [(first, takers)]
         if trace is not None:
-            trace.append([c for c, takes in taken if takes[0]])
-        pending = [group for group in pending if not all(done[c].all() for c in group)]
-    return np.maximum(finish, planned.max(axis=0, initial=0)).astype(np.int16), studied - sum(problem.credits)
+            trace.append([c for c, takes in taken if takes & 1])
+        load = top.copy()
+        for digit, bits in enumerate(_flags(room, runs)):
+            load -= bits.astype(np.int16) << digit
+        studied += load
+        reached = _sets(load >= np.array(steps, dtype=np.int16)[:, None])
+        spends = []
+        for c, takes in taken:
+            if c == repeat:
+                again = untouched
+                takes, untouched = takes & ~untouched, untouched & ~takes
+            failed = 0
+            for runs_there, unlucky_there in zip(reached, unlucky):
+                failed |= runs_there & unlucky_there[c]
+            spends.append(takes & (failed | ~fresh[c]))
+            fresh[c] &= ~takes
+        if any(spends):
+            flags = _flags(spends, runs)
+            row, run = np.divmod(np.flatnonzero(flags.view(bool)), runs)  # nonzero en dos dimensiones tarda diez veces más
+            unit = np.array([c for c, _ in taken])[row]
+            rest = left[unit, run] - cost[unit, load[run]]
+            left[unit, run] = rest
+            flags[row, run] = rest > 0
+            spends = _sets(flags)
+        for (c, takes), failed in zip(taken, spends):
+            if c == repeat:
+                failed |= takes & again
+            late |= failed
+            waiting[c] ^= takes ^ failed
+            done[c] |= takes ^ failed
+        pending = [group for group in pending if any(waiting[c] for c in group)]
+        left_over = 0
+        for group in pending:
+            for c in group:
+                left_over |= waiting[c]
+        unfinished.append(left_over)
+    finish = _flags(unfinished, runs).sum(axis=0, dtype=np.int16) + (semester > 0)
+    finish = np.minimum(finish, MAX_SEMESTERS)
+    return np.maximum(finish, np.repeat(planned.max(axis=0, initial=0), size)).astype(np.int16), studied - sum(credits)

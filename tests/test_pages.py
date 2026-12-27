@@ -397,7 +397,13 @@ def test_a_loss_is_never_presented_as_a_gain(monkeypatch):
     assert all(text in table["Qué cedes"][1] for text in ("Terminas después", "Repites más: 9 ", "Más carga: 33 "))
     tied = replace(BALANCED, expected_repeated_credits=7.0, median_semesters=3, likely_semesters=4)
     table = _table(_html(_open_by_hand(monkeypatch, FAST, tied, SAFE)), "pf-compare")
-    assert "Repites" not in table["Qué ganas"][1] and table["Qué cedes"][1] == "Equilibrada. Nada frente a la Rápida."
+    assert "Terminas" not in table["Qué ganas"][1]
+    assert table["Qué cedes"][1] == (
+        "Equilibrada. Terminas después: 92 % de probabilidad de lograrlo en 5 semestres o menos, frente a 97 % en la Rápida."
+    )
+    level = replace(tied, graduation=FAST.graduation)
+    table = _table(_html(_open_by_hand(monkeypatch, FAST, level, SAFE)), "pf-compare")
+    assert table["Qué cedes"][1] == "Equilibrada. Nada frente a la Rápida."
 
 
 def test_safe_route_that_also_finishes_first_says_so(monkeypatch):
@@ -520,3 +526,20 @@ def test_program_warns_that_the_brochure_counts_differently():
     assert "57 asignaturas y 183 créditos" in text
     assert "Para graduarte: 61 materias y 184 créditos" in " ".join(item.value for item in app.markdown)
     assert "asignaturas" not in " ".join(item.value for item in _open("program", plan="psicologia").caption)
+
+
+@pytest.mark.parametrize("page", ["routes", "semesters"])
+def test_edited_risks_can_be_undone_when_there_is_no_route(page):
+    app = _open(page, p="95", f="IS105:50")
+    assert app.title[0].value == "No encontramos una ruta con estos datos"
+    next(button for button in app.button if button.label.startswith("Volver a 95 %")).click().run()
+    assert not app.session_state.choices.failure
+
+
+def test_a_repeat_without_a_route_is_explained_and_does_not_break_the_page(monkeypatch):
+    def fail(_):
+        raise ValueError("puede pasar de 100 semestres")
+
+    monkeypatch.setattr(state, "repeat", fail)
+    app = _open("semesters")
+    assert not app.exception and "puede pasar de 100 semestres" in app.error[0].value

@@ -114,7 +114,7 @@ class TestValidateCurriculum(unittest.TestCase):
         courses = [_course(f"C{i}") for i in range(MAX_COURSES)]
         edges = _prereqs(*[("C1", "C0")] * MAX_RELATIONS)
         self.assertEqual(validate_curriculum({"courses": courses, "prerequisites": edges}), [])
-        self.assert_single_error({"courses": [*courses, _course("X")]}, "501 materias", "500")
+        self.assert_single_error({"courses": [*courses, _course("X")]}, "151 materias", "150")
         courses[2]["co_requisites"] = ["C3"]
         self.assert_single_error({"courses": courses, "prerequisites": edges}, "3001 relaciones", "3000")
 

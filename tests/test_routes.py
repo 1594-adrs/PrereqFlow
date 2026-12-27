@@ -525,3 +525,13 @@ def test_same_result_with_any_hash_seed():
     outputs = {process.communicate()[0] for process in runs}
     assert all(process.returncode == 0 for process in runs)
     assert len(outputs) == 1 and len(outputs.pop()) > 1000
+
+
+def test_one_feared_course_keeps_its_routes_and_its_company():
+    graph = load_graph_from_json(UTP_JSON)
+    feared = Assumptions(failure={"IS105": 0.95})
+    for route in compute_routes(graph, credit_cap=21, assumptions=feared):
+        assert simulate_repeat(graph, route, "IS105", credit_cap=21, assumptions=feared).median_semesters <= 100
+    balanced = compute_routes(graph, credit_cap=21, assumptions=Assumptions(failure={"IS105": 0.5}))[1]
+    semester = next(s for s in balanced.semesters if "IS105" in s.courses)
+    assert semester.credits > balanced.credit_cap / 2

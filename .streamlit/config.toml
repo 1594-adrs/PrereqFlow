@@ -4,6 +4,10 @@ runOnSave = false
 fileWatcherType = "none"
 maxUploadSize = 1
 
+[runner]
+# El recolector forzado tras cada ejecución cuesta unos 24 ms; el automático de Python basta.
+postScriptGC = false
+
 [browser]
 gatherUsageStats = false
 

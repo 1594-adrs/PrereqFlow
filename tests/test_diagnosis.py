@@ -99,3 +99,8 @@ def test_official_elective_rule_is_not_reported_as_assumed():
     graph = plan(("A", 3, 1), ("E", 3, 1, {"required": False, "elective_group": "Libre"}))
     graph.elective_groups = {"Libre": ElectiveRule(1)}
     assert messages(graph, "assumed") == []
+
+
+def test_a_plan_past_the_horizon_is_described_and_not_computed():
+    graph = plan(*[(f"C{i}", 1, None) for i in range(101)], cap=1)
+    assert "Terminar toma más de 100 semestres." in messages(graph, "duration")[0]

@@ -23,7 +23,7 @@ def _facts(semester, route, weeks: int) -> str:
         (f"Clase y estudio, en {weeks} semanas", f"{number(semester.weekly_hours)} h por semana"),
         ("Exigencia dentro de tu ruta", level),
         ("Aprobarlo completo a la primera", percent(semester.clean_probability)),
-        ("Peligro: lo que repites en promedio", f"{number(semester.expected_repeated_credits)} créditos"),
+        ("Peligro: lo que no apruebas a la primera", f"{number(semester.expected_repeated_credits)} créditos"),
     )
     return f'<dl class="pf pf-facts">{"".join(f"<div><dt>{name}</dt><dd>{value}</dd></div>" for name, value in items)}</dl>'
 
@@ -90,10 +90,7 @@ def _failure_editor(graph, semester, choices) -> None:
                     f"{md(unit_label(graph, code))} (%)", 0, state.MAX_PERCENT, step=5, key=key, width=260,
                     on_change=_save_failure, args=(code, key),
                 )
-        if choices.failure:
-            st.button(
-                f"Volver a {choices.default_failure} % en todas las materias", on_click=state.update, kwargs={"failure": ()}
-            )
+        state.failure_reset()
 
 
 def _repeat_message(graph, route, after, code: str) -> str:
@@ -128,7 +125,10 @@ def _what_if(graph, route, semester) -> None:
         "Materia que repetirías", options, index=options.index(first), key=f"repeat_{semester.number}",
         format_func=lambda unit: unit_label(graph, unit), width=420,
     )
-    st.info(_repeat_message(graph, route, state.repeat(code), code))
+    try:
+        st.info(_repeat_message(graph, route, state.repeat(code), code))
+    except ValueError as error:
+        st.error(md(str(error)))
 
 
 def _open(key: str) -> None:
@@ -142,6 +142,7 @@ def _render() -> None:
     except ValueError as error:
         st.title("No encontramos una ruta con estos datos", anchor=False)
         st.error(md(str(error)))
+        state.failure_reset()
         st.page_link("prereqflow/pages/routes.py", label="Cambiar créditos y supuestos")
         return
     if not route.semesters:

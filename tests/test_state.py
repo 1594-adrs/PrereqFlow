@@ -229,3 +229,30 @@ def test_foreign_text_never_becomes_a_link():
     assert text.count(joiner) == 5
     assert all(f"{start}{joiner}" in text.replace("\\", "") for start in ("http:", "HTTPS:", "www", "@"))
     assert "\\[x\\]\\(" in text
+
+
+def test_a_failed_calculation_is_not_repeated(graph, monkeypatch):
+    calls = []
+
+    def fail(*_):
+        calls.append(1)
+        raise ValueError("sin ruta")
+
+    monkeypatch.setattr(state, "compute_routes", fail)
+    monkeypatch.setattr(state, "graph", lambda: graph)
+    monkeypatch.setattr(state.st, "session_state", SimpleNamespace(plan_id="fallido", choices=state.Choices(9)))
+    for _ in range(2):
+        with pytest.raises(ValueError, match="sin ruta"):
+            state.routes()
+    assert len(calls) == 1
+
+
+def test_an_uploaded_source_keeps_only_text():
+    source = {"plan_page": "https://a.co", "notes": ["una", "dos"], "x": [{}, {}], "y": {"z": 1}}
+    plan = state.parse_plan(json.dumps({"courses": [_course("A")], "source": source}).encode())
+    assert plan["source"] == {"plan_page": "https://a.co", "notes": ["una", "dos"]}
+
+
+def test_cap_origin_explains_a_cap_too_low_for_courses_taken_together(graph):
+    graph.credit_cap = 2
+    assert state.cap_origin(graph) == "El plan trae 2, pero hay materias que van juntas y suman 6"

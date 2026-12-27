@@ -95,7 +95,8 @@ def route_document(
     program = escape(graph.program or "Plan de estudios")
     start = "Desde el primer semestre."
     if choices.completed:
-        start = f"Parte de {courses(len(choices.completed))} ya aprobadas; el semestre 1 es el próximo."
+        passed = "ya aprobada" if len(choices.completed) == 1 else "ya aprobadas"
+        start = f"Parte de {courses(len(choices.completed))} {passed}; el semestre 1 es el próximo."
     own = "".join(
         f"<li>{escape(unit_label(graph, code))}: {value} % de probabilidad de reprobarla.</li>" for code, value in choices.failure
     )
@@ -124,7 +125,7 @@ def route_document(
         f"<tbody>{''.join(_semester_row(graph, semester) for semester in route.semesters)}</tbody></table>"
         "<h2>Supuestos</h2><ul>"
         f"<li>{choices.default_failure} % de probabilidad de reprobar cada materia. Es un supuesto, no una estadística.</li>{own}"
-        f"<li>{load_rule(choices)} {LOAD_ORIGIN}</li>"
+        f"<li>{load_rule(choices)}{" " + LOAD_ORIGIN if choices.load_effect else ""}</li>"
         f"<li>Tope de créditos por semestre: {escape(cap)}.</li>"
         f"<li>{CREDIT_HOURS} horas de trabajo por crédito, repartidas en {choices.weeks} semanas.</li>"
         "<li>Lo realista sale de simular la ruta con esos supuestos: en el primer semestre indicado ya terminó "

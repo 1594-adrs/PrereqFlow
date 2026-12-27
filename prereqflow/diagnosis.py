@@ -7,7 +7,7 @@ from typing import Dict, Iterable, List, Tuple
 
 from .graph import PrereqGraph
 from .routes import minimum_semesters, unit_label
-from .simulation import Problem, build_problem, group_options
+from .simulation import MAX_SEMESTERS, Problem, build_problem, group_options
 
 BOTTLENECK_SHARE = 0.10
 MAX_BOTTLENECKS = 5
@@ -164,8 +164,12 @@ def _duration(graph: PrereqGraph, problem: Problem) -> List[Finding]:
             limit = "Lo que alarga la carrera son los requisitos, no el cupo de créditos."
         else:
             limit = "Los requisitos y el cupo de créditos pesan igual."
+        try:
+            shortest = f"como mínimo {minimum_semesters(problem, cap)} semestres"
+        except ValueError:
+            shortest = f"más de {MAX_SEMESTERS} semestres"
         message = (
-            f"Terminar toma como mínimo {minimum_semesters(problem, cap)} semestres. Los {total} créditos, a "
+            f"Terminar toma {shortest}. Los {total} créditos, a "
             f"{cap} por semestre, piden {by_credits}. {message} {limit}"
         )
     return [Finding("duration", "info", codes, message)]

@@ -42,12 +42,16 @@ def _trade(route, routes) -> tuple:
     name = f"la {state.ROUTE_NAMES[other.id]}"
     finish = (route.median_semesters, route.likely_semesters), (other.median_semesters, other.likely_semesters)
     repeated = route.expected_repeated_credits - other.expected_repeated_credits
+    later = (finish[0] > finish[1]) - (finish[0] < finish[1])
+    timing = f"{realistic(route)}, frente a {span(*finish[1])} en {name}."
+    limit = _deadline(routes)
+    mine, theirs = finish_probability(route, limit), finish_probability(other, limit)
+    if not later and percent(mine) != percent(theirs):
+        later = theirs - mine
+        timing = f"{percent(mine)} de probabilidad de lograrlo en {semesters(limit)} o menos, frente a {percent(theirs)} en {name}."
     gains, costs = [], []
     for change, better, worse, detail in (
-        (
-            (finish[0] > finish[1]) - (finish[0] < finish[1]), "Terminas antes", "Terminas después",
-            f"{realistic(route)}, frente a {span(*finish[1])} en {name}.",
-        ),
+        (later, "Terminas antes", "Terminas después", timing),
         (
             repeated if _in_courses(abs(repeated), routes[0]) else 0, "Repites menos", "Repites más",
             f"{number(route.expected_repeated_credits)} créditos en promedio, frente a {number(other.expected_repeated_credits)} en {name}.",
@@ -233,7 +237,7 @@ def _headline(route, fast, choices) -> tuple:
     title += f"Es {best[0].lower()}{best[1:]}." if route.likely_semesters == fewest else f"{best}, {fewest}."
     risk = f"{choices.default_failure} % de probabilidad de reprobar cada materia"
     risk += ", salvo las que cambiaste" if choices.failure else ""
-    if choices.default_failure and choices.load_effect and choices.credit_cap > choices.comfortable_credits:
+    if (choices.default_failure or choices.failure) and choices.load_effect and choices.credit_cap > choices.comfortable_credits:
         risk += f", y algo más en semestres de más de {credits(choices.comfortable_credits)}"
     bound = "es el mínimo posible" if fast.proven_minimum else "es lo más corto que encontramos"
     join = ":" if planned == fewest else f"; {fewest}"
@@ -267,6 +271,7 @@ def _render() -> None:
         st.error(md(str(error)))
         if choices.load_effect > state.Choices.load_effect:
             st.markdown("Subiste el riesgo extra por carga. Prueba con uno menor en «Más supuestos».")
+        state.failure_reset()
         _controls(graph, choices)
         return
     if not routes[0].semesters:

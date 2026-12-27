@@ -11,7 +11,7 @@ import json
 import threading
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
+from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Tuple, Union
 
 import streamlit as st
 
@@ -104,6 +104,8 @@ def default_cap(graph: PrereqGraph) -> int:
 def cap_origin(graph: PrereqGraph) -> str:
     """De dónde sale el tope con el que se abre el plan."""
     cap = default_cap(graph)
+    if graph.credit_cap and cap != graph.credit_cap:
+        return f"El plan trae {graph.credit_cap}, pero hay materias que van juntas y suman {cap}"
     if cap != graph.credit_cap:
         return f"{cap} es un supuesto: el plan no dice cuántos se pueden matricular"
     loads: Dict[int, int] = {}
@@ -236,6 +238,10 @@ def parse_plan(raw: bytes) -> Dict[str, object]:
     for course in data["courses"]:
         status = (course.get("metadata") or {}).get("requisite_status")
         course["metadata"] = {"requisite_status": status} if isinstance(status, str) else {}
+    data["source"] = {
+        key: value for key, value in (data.get("source") or {}).items()
+        if isinstance(value, str) or isinstance(value, list) and all(isinstance(item, str) for item in value)
+    }
     return data
 
 
@@ -359,6 +365,14 @@ def set_failure(code: str, percent: int) -> None:
     update(failure=tuple(sorted({**dict(choices().failure), code: percent}.items())))
 
 
+def failure_reset() -> None:
+    """Botón que devuelve todas las materias al supuesto general, si alguna cambió."""
+    if choices().failure:
+        st.button(
+            f"Volver a {choices().default_failure} % en todas las materias", on_click=update, kwargs={"failure": ()}
+        )
+
+
 def open_plan(plan_id: str) -> None:
     """Cambia de plan y guarda el avance del anterior para cuando se vuelva a él."""
     st.session_state.saved[st.session_state.plan_id] = choices()
@@ -385,11 +399,15 @@ def add_plan(data: Mapping[str, object], label: str, keep_choices: bool = False)
 
 
 @st.cache_resource(show_spinner="Calculando tus rutas", max_entries=CACHED_ROUTES)
-def _routes(plan_id: str, key: Choices, _graph: PrereqGraph) -> Tuple[Route, ...]:
+def _routes(plan_id: str, key: Choices, _graph: PrereqGraph) -> Union[Tuple[Route, ...], str]:
+    """Las rutas, o el motivo por el que no hay: el error también se guarda para no recalcularlo en cada recarga."""
     with _ENGINE:
-        return compute_routes(
-            _graph, key.completed, key.electives, key.credit_cap, key.assumptions(), key.starts_odd
-        )
+        try:
+            return compute_routes(
+                _graph, key.completed, key.electives, key.credit_cap, key.assumptions(), key.starts_odd
+            )
+        except ValueError as error:
+            return str(error)
 
 
 def routes() -> Tuple[Route, ...]:
@@ -398,7 +416,10 @@ def routes() -> Tuple[Route, ...]:
     Raises:
         ValueError: Si no hay ninguna ruta posible; el mensaje dice qué cambiar.
     """
-    return _routes(st.session_state.plan_id, replace(choices(), route="balanced"), graph())
+    result = _routes(st.session_state.plan_id, replace(choices(), route="balanced"), graph())
+    if isinstance(result, str):
+        raise ValueError(result)
+    return result
 
 
 def current_route() -> Route:
@@ -420,7 +441,8 @@ def repeat(code: str) -> Route:
 
 @st.cache_resource(show_spinner=False, max_entries=SHARED_PLANS)
 def _report(plan_id: str, _graph: PrereqGraph) -> Tuple[List[str], List[Finding]]:
-    return curriculum_warnings(_graph.to_dict()), diagnose(_graph)
+    with _ENGINE:
+        return curriculum_warnings(_graph.to_dict()), diagnose(_graph)
 
 
 def report() -> Tuple[List[str], List[Finding]]:
