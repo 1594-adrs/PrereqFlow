@@ -4,105 +4,52 @@
 
 <!-- TODO(user): add "Live demo: <url>" here once the app is deployed on Streamlit Community Cloud. -->
 
-**Which courses can't you afford to fail?** A university degree is a prerequisite graph: fail one course and every course that depends on it moves back a semester, sometimes pushing back graduation. PrereqFlow models a curriculum as a directed acyclic graph, builds a semester plan under your credit cap, and marks every course whose failure delays your degree.
+**How fast can you really finish your degree, and which route protects your results?** PrereqFlow reads a curriculum as a prerequisite graph and compares three complete routes to graduation: Fast, Balanced and Safe. For every semester it shows the load in hours, the risk, and the key courses to look after. The interface is in Spanish.
 
-![Semester plan with critical courses in orange; failing IS634 in semester 6 pushes four courses back and graduation from semester 10 to 11](docs/img/plan-slack.webp)
+![Route comparison for the UTP curriculum: realistic duration, repeated credits and weekly hours of the Fast, Balanced and Safe routes](docs/img/routes.webp)
 
-## The answer for the UTP curriculum
+## What it answers
 
-Source: `data/utp_sistemas.json`, Ingeniería de Sistemas y Computación (SNIES 269), Universidad Tecnológica de Pereira. Semester layout, codes and credits come from the official plan page (retrieved 2026-11-07; the page publishes no plan version or agreement number), and prerequisites come from the 2018 course syllabi. The full list of sources is in the file's `source` key.
+- **How long will it take?** The shortest possible route, with a proof when it is the minimum, next to a realistic range that counts failed courses.
+- **Which route fits me?** What you gain and what you give up with each one: semesters, credits you will likely repeat, and hours per week.
+- **What matters this semester?** The key courses, with the reason: how many courses they open, how much of the load they are, and whether repeating one pushes graduation back.
+- **What if I repeat a course?** The whole route is planned again without exceeding its load.
+- **What about the curriculum itself?** The Programa page lists contradictions, overloaded semesters, bottlenecks and requirements without an official source, so an institution can fix or publish them.
 
-Prerequisites alone force a degree of at least **7 semesters**, even with unlimited credits. These chains set that minimum; every semester you lose on one of them comes out of the buffer the official 10-semester layout gives you (3 semesters for each of these courses). Solid arrows are prerequisites, dotted links are co-requisites (taken in the same semester), and `S` is the semester in the official layout.
+![One semester: load, risk, key courses and the full route as a graph](docs/img/semester.webp)
 
-```mermaid
-flowchart LR
-    CB1B3["CB1B3 Matemáticas Fundamentales<br/>S1"]
-    IS105["IS105 Programación I<br/>S1"]
-    CB234["CB234 Física I<br/>S2"]
-    CB2A3["CB2A3 Cálculo Diferencial<br/>S2"]
-    IS284["IS284 Programación II<br/>S2"]
-    CB334["CB334 Física II<br/>S3"]
-    CB342["CB342 Laboratorio de Física II<br/>S3"]
-    CB3A4["CB3A4 Cálculo Integral<br/>S3"]
-    IS304["IS304 Estructura de Datos<br/>S3"]
-    CB434["CB434 Física III<br/>S4"]
-    CB442["CB442 Laboratorio de Física III<br/>S4"]
-    IS644["IS644 Base de Datos I<br/>S6"]
-    IS714["IS714 Ingeniería de Software I<br/>S7"]
-    IS723["IS723 Comunicaciones I<br/>S7"]
-    IS823["IS823 Comunicaciones II<br/>S8"]
-    IS842["IS842 Legislación, Ética y Contratación<br/>S8"]
-    IS873["IS873 Laboratorio de Software<br/>S9"]
-    IS953["IS953 Administración de Proyectos de Software<br/>S9"]
-    IS023["IS023 Auditoría de Sistemas<br/>S10"]
-    IS042["IS042 Planeación Estratégica de Sistemas<br/>S10"]
-    IS923["IS923 Comunicaciones III<br/>S9"]
-    IS924["IS924 Arquitectura Cliente Servidor<br/>S9"]
-    IS962["IS962 Proyecto de Grado I<br/>S9"]
-    CB1B3 --> CB2A3
-    CB2A3 --> CB3A4
-    IS105 --> IS284
-    IS284 --> IS304
-    IS304 --> IS644
-    IS644 --> IS714
-    IS714 --> IS842
-    IS842 --> IS042
-    IS714 --> IS873
-    IS873 --> IS962
-    IS714 --> IS953
-    IS953 --> IS023
-    CB234 --> CB334
-    CB334 --> CB434
-    CB434 --> IS723
-    IS723 --> IS823
-    IS823 --> IS923
-    IS823 --> IS924
-    CB234 --> CB342
-    CB342 --> CB442
-    CB234 -.- CB2A3
-    CB334 -.- CB342
-    CB334 -.- CB3A4
-    CB434 -.- CB442
-    classDef critical fill:#fff1e0,stroke:#fb8500,stroke-width:2px,color:#023047
-    class CB1B3,IS105,CB234,CB2A3,IS284,CB334,CB342,CB3A4,IS304,CB434,CB442,IS644,IS714,IS723,IS823,IS842,IS873,IS953,IS023,IS042,IS923,IS924,IS962 critical
-```
+You can mark the courses you have passed, choose electives, edit the curriculum or upload your own, and download the route as a printable document. Your progress lives in the page address, so a bookmark restores it and anyone with the link can see it.
 
-The credit cap is what eats that buffer. With the 56 required courses (171 credits) and 18 credits per semester, the shortest possible plan is exactly 10 semesters, so a dozen or more courses end up with no slack at all; in the screenshot above, failing IS634 Electrónica Digital moves graduation to semester 11. At 20 credits per semester the shortest plan is 9 semesters.
+## The UTP example
 
-The official layout puts IS873 Laboratorio de Software and its dependent IS962 Proyecto de Grado I in the same semester (9), which the prerequisite graph does not allow.
+`data/utp_sistemas.json` is the Ingeniería de Sistemas y Computación curriculum of the Universidad Tecnológica de Pereira: 61 courses and 184 credits to graduate. Starting from zero, with up to 21 credits per semester:
 
-To regenerate the diagram from the data:
+| Route | If you pass everything | Realistic | Credits repeated, on average | Busiest semester |
+|---|---|---|---|---|
+| Fast | 9 semesters | 11 or 12 | 26.2 | 63 h per week |
+| Balanced | 10 semesters | 12 or 13 | 23.9 | 57 h per week |
+| Safe | 11 semesters | 13 or 14 | 21.7 | 51 h per week |
 
-```bash
-python -c "from prereqflow.io import load_graph_from_json as l; from prereqflow.critical_path import critical_path as c, earliest_semesters as e; from prereqflow.visualization import critical_chain_mermaid as m; g = l('data/utp_sistemas.json'); print(m(g, c(g, max(e(g).values())), {k: v.semester for k, v in g.courses.items()}))"
-```
+The Safe route repeats less and asks for fewer hours, but the Fast route still finishes earlier. The app says so instead of hiding it.
 
-## Features
+## What is data and what is assumed
 
-- **Critical courses.** Every course in your plan shows its slack in text and colour: critical (0), 1 semester, or 2 or more. The prerequisite graph uses the same colours, one column per planned semester.
-- **"What if I fail…"** Pick any course in the plan to see your new graduation semester, every course that gets pushed back, and the semesters where the shifted courses would exceed your credit cap.
-
-  ![Failing IS634 in semester 6: graduation moves from semester 10 to 11 and the table lists the five courses that move](docs/img/what-if.webp)
-
-- **Four plan modes and a comparison.** Optimal (integer programming), Balanced, Fast and Low risk, compared on number of semesters and how even the credit load is.
-
-  ![Mode comparison: the optimal plan proves 10 semesters with a 0.3-credit standard deviation](docs/img/mode-comparison.webp)
-
-- **Already passed courses.** Mark them and everything is recomputed for the rest of your degree.
-- **Editor, upload and progress tracking.** Edit courses and requisites live and save them to JSON, load your own curriculum (validated: cycles, missing references, semester order), and record completed semesters.
-
-Electives are left out of the plan by default: the data lists 25 elective options but not how many of each group you must take, so including them plans all 25 (220 credits instead of 184).
+- **Data:** courses, credits, suggested semesters and most prerequisites come from the official plan page and the course syllabi. The `source` key of the file lists every source and what was not found.
+- **Assumed, and editable in the app:** a 10 % chance of failing each course, and 5 % higher odds of failing for each credit above 15 in a semester. These are not university statistics. The studies we found do not measure failure per added credit, and several find no harm from heavier loads.
+- **Assumed in the UTP file:** how many electives each group requires, and that Proyecto de Grado I comes before Proyecto de Grado II. The 21-credit cap is the busiest semester of the official plan, not an enrolment rule.
+- **Hours:** 48 hours of work per credit (Colombian Decreto 1330 of 2019) over 16 weeks, which is also an assumption.
 
 ## How it works
 
-- **Earliest semester (ES):** the first semester a course can be taken, following prerequisites, co-requisites (same semester) and odd/even offering.
-- **Latest semester (LS):** the last semester a course can be taken without moving graduation past the end of the plan.
-- **Slack = LS − planned semester.** Slack 0 means failing the course in its planned semester delays graduation, whatever else you do. This ignores the credit cap, so slack is an upper bound: with a full load, a course with slack can still cause a delay, which is why the what-if view also checks the cap.
-- **Optimal plan (ILP):** one binary variable per course and semester; prerequisites, co-requisites, offering parity, minimum earned credits and the credit cap are constraints. It first minimises the number of semesters, then the gap between the heaviest and lightest semester, solved with PuLP and CBC. If the solver cannot prove the optimum within 10 seconds, the app shows the best heuristic plan and says so. On the UTP data it proves the optimum in under a second.
+1. **Routes.** A list scheduler places courses by the length of the chain they open, respecting prerequisites, co-requisites, odd or even offering, minimum earned credits and the load limit. A lower bound on the number of semesters proves when the result is the minimum.
+2. **Risk.** Candidate routes are screened with a short simulation, and the chosen ones run 2,401 times with a fixed seed. A failed course is taken again and the rest is replanned within the load of the route.
+3. **Choice.** Fast takes the fewest semesters. Safe repeats the fewest credits. Balanced is the compromise between both. When two of them are the same route, the app says so.
+
+It needs only Streamlit and NumPy: there is no solver and no database.
 
 ## Run it
 
-Requires **Python 3.12** (the version tested; `pyproject.toml` declares `>=3.12` because current networkx and Streamlit need it).
+Requires **Python 3.12**.
 
 ```bash
 git clone https://github.com/1594-adrs/PrereqFlow
@@ -112,9 +59,31 @@ python -m venv .venv
 .venv/bin/streamlit run main.py
 ```
 
-The app opens at `http://localhost:8501`. The only file it writes is `data/utp_sistemas.json`, when you save from the editor; the CBC solver uses temporary files in the system temp directory and deletes them after each solve.
+The app opens at `http://localhost:8501` and never writes to disk. Uploaded curricula stay in the server's memory and can be opened by anyone with their link, so download yours to keep it.
 
-**Streamlit Community Cloud:** point the app at `main.py` and pick Python 3.12 under *Advanced settings* (Community Cloud ignores `runtime.txt`). `requirements.txt` has the runtime dependencies and `.streamlit/config.toml` the light and dark theme.
+**Streamlit Community Cloud:** point the app at `main.py` and pick Python 3.12 under *Advanced settings*.
+
+## Your own curriculum
+
+Upload a JSON file on the Programa page (256 KB and 150 courses at most). `examples/` has 11 sample curricula. Only `code`, `name` and `credits` are required for each course:
+
+```json
+{
+  "program": "Biología",
+  "credit_cap": 18,
+  "elective_groups": [{ "name": "Electiva", "required": 1 }],
+  "courses": [
+    { "code": "BIO1", "name": "Biología I", "credits": 4, "semester": 1, "semester_offered": "odd" },
+    { "code": "BIO2", "name": "Biología II", "credits": 4, "semester": 2 },
+    { "code": "LAB2", "name": "Laboratorio II", "credits": 1, "semester": 2 },
+    { "code": "ECO", "name": "Ecología", "credits": 3, "semester": 3, "required": false, "elective_group": "Electiva" }
+  ],
+  "prerequisites": [{ "course": "BIO2", "prereq": "BIO1" }],
+  "co_requisites": [{ "course": "LAB2", "co_req": "BIO2" }]
+}
+```
+
+`semester_offered` accepts `"odd"`, `"even"` or `null` (every semester). Add `"assumed": true` to a prerequisite or an elective group that has no official source, and the app will label it.
 
 ## Tests
 
@@ -126,20 +95,18 @@ The app opens at `http://localhost:8501`. The only file it writes is `data/utp_s
 ## Project layout
 
 ```
-main.py                  Streamlit entry point
+main.py                    entry point and navigation
 prereqflow/
-  models.py, graph.py    Course and PrereqGraph (DAG)
-  planner.py             heuristic planner (balanced, fast, low risk)
-  optimizer.py           optimal planner (ILP) and mode comparison
-  critical_path.py       ES, LS, slack, critical chains, failure simulation
-  validation.py          curriculum checks for uploads
-  visualization.py       PyVis graph and Mermaid critical chain
-  editor.py, uploader.py, tracker.py, io.py, utils.py
-  modes/                 one Streamlit screen per mode
-data/utp_sistemas.json   UTP curriculum with sources
-examples/                other curricula in JSON
-docs/                    screenshots
-tests/                   pytest suite
+  models.py, graph.py      courses and prerequisite graph
+  validation.py, io.py     curriculum checks and loading
+  routes.py                the three routes and the key courses
+  simulation.py            planning and repeat simulation
+  diagnosis.py             curriculum findings for institutions
+  route_graph.py           the route as an SVG graph
+  state.py, style.py       session, address and shared formatting
+  pages/                   one file per page, plus the printable document
+data/utp_sistemas.json     UTP curriculum with its sources
+examples/                  other curricula
 ```
 
 ## License
