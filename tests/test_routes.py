@@ -48,12 +48,18 @@ def random_graph(seed):
             if rng.random() < 0.4:
                 links.append((option, rng.choice(codes)))
     graph = make_graph(courses, links, groups)
+    if groups and seed % 5 == 0:
+        graph.courses[codes[0]].elective_group = "Libre"
     if rng.random() < 0.4:
         a, b = rng.sample(codes, 2)
         if a not in graph.get_prerequisite_closure(b) and b not in graph.get_prerequisite_closure(a):
             graph.add_co_requisite(a, b)
     completed = [code for code in codes if not graph.prerequisites[code] and rng.random() < 0.2]
     return graph, completed, rng.randint(4, 8), rng.random() < 0.5
+
+
+def options(graph, name):
+    return [c for c in sorted(graph.courses) if graph.courses[c].elective_group == name and not graph.courses[c].required]
 
 
 def offered(course, number, next_term_is_odd):
@@ -107,7 +113,7 @@ def assert_valid(graph, route, completed, cap, next_term_is_odd):
     slots = [(s.number, c) for s in route.semesters for c in s.courses if c not in graph.courses]
     planned = {c: s.number for s in route.semesters for c in s.courses if c in graph.courses}
     pools = [
-        [c for c in graph.courses if graph.courses[c].elective_group == slot.split("#")[0] and c not in planned]
+        [c for c in options(graph, slot.split("#")[0]) if c not in planned]
         for _, slot in slots
     ]
     problems = []
@@ -123,7 +129,7 @@ def _broken_rule(graph, route, when, completed, cap, next_term_is_odd):
     if not needed <= set(when):
         return "faltan materias"
     for name, rule in graph.elective_groups.items():
-        if sum(graph.courses[c].elective_group == name for c in set(when) | completed) < rule.required:
+        if len(set(options(graph, name)) & (set(when) | completed)) < rule.required:
             return f"faltan electivas de {name}"
     earned = sum(graph.courses[c].credits for c in completed)
     for semester in route.semesters:
@@ -153,7 +159,7 @@ def utp_routes(cap):
 
 def elective_choices(graph):
     pools = [
-        itertools.combinations([c for c in sorted(graph.courses) if graph.courses[c].elective_group == name], rule.required)
+        itertools.combinations(options(graph, name), rule.required)
         for name, rule in sorted(graph.elective_groups.items())
     ]
     return [sum(choice, ()) for choice in itertools.product(*pools)]
@@ -328,6 +334,19 @@ def test_chosen_elective_takes_the_slot_and_brings_its_requisites():
     assert [set(s.courses) for s in chosen.semesters] == [{"A", "P"}, {"E"}]
     done = compute_routes(graph, completed=["F"])[0]
     assert {c for s in done.semesters for c in s.courses} == {"A"}
+
+
+def test_mandatory_course_inside_a_group_is_taken_and_does_not_fill_the_slot():
+    elective = {"required": False, "elective_group": "Libre"}
+    graph = make_graph(
+        [("A", 1, {"elective_group": "Libre"}), ("E", 3, elective), ("F", 4, elective)], groups={"Libre": 1}
+    )
+    for completed, expected in (([], {"A", "Libre#1"}), (["A"], {"Libre#1"}), (["E"], {"A"})):
+        for route in compute_routes(graph, completed):
+            assert {c for s in route.semesters for c in s.courses} == expected
+    assert compute_routes(graph, credit_cap=4)[0].minimum_semesters == 1
+    with pytest.raises(ValueError, match="«Libre» pide 1 materias"):
+        compute_routes(make_graph([("A", 1, {"elective_group": "Libre"})], groups={"Libre": 1}))
 
 
 def test_unit_label_reads_courses_and_slots():

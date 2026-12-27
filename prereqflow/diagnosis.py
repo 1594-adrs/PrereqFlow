@@ -7,7 +7,7 @@ from typing import Dict, Iterable, List, Tuple
 
 from .graph import PrereqGraph
 from .routes import minimum_semesters, unit_label
-from .simulation import Problem, build_problem
+from .simulation import Problem, build_problem, group_options
 
 BOTTLENECK_SHARE = 0.10
 MAX_BOTTLENECKS = 5
@@ -180,7 +180,7 @@ def _assumed(graph: PrereqGraph) -> List[Finding]:
     ]
     for name, rule in sorted(graph.elective_groups.items()):
         if rule.assumed:
-            members = tuple(code for code in sorted(graph.courses) if graph.courses[code].elective_group == name)
+            members = tuple(group_options(graph, name))
             findings.append(Finding("assumed", "info", members, (
                 f"Es un supuesto que de «{name}» se elijan {rule.required} de {len(members)} materias."
             )))

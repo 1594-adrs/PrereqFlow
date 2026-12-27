@@ -86,6 +86,15 @@ def test_only_optional_courses_leave_source_findings():
     assert {f.kind for f in diagnose(graph)} == {"unsourced"}
 
 
+def test_mandatory_course_inside_a_group_is_not_an_option():
+    elective = {"required": False, "elective_group": "Libre"}
+    graph = plan(("A", 3, 1, {"elective_group": "Libre"}), ("E", 3, 1, elective), ("F", 3, 1, elective))
+    graph.elective_groups = {"Libre": ElectiveRule(1, assumed=True)}
+    (finding,) = [f for f in diagnose(graph) if f.kind == "assumed"]
+    assert finding.courses == ("E", "F")
+    assert finding.message == "Es un supuesto que de «Libre» se elijan 1 de 2 materias."
+
+
 def test_official_elective_rule_is_not_reported_as_assumed():
     graph = plan(("A", 3, 1), ("E", 3, 1, {"required": False, "elective_group": "Libre"}))
     graph.elective_groups = {"Libre": ElectiveRule(1)}

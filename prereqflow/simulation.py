@@ -80,6 +80,13 @@ def _with_requisites(graph: PrereqGraph, start: Iterable[str], done: Set[str]) -
     return found
 
 
+def group_options(graph: PrereqGraph, name: str) -> List[str]:
+    """Materias entre las que se elige en un grupo; una obligatoria no es una opción."""
+    return [
+        code for code, course in sorted(graph.courses.items()) if course.elective_group == name and not course.required
+    ]
+
+
 def _fill_slots(graph: PrereqGraph, selected: Set[str], done: Set[str]) -> Dict[str, str]:
     """Asigna a cada cupo libre una opción real que lo represente.
 
@@ -90,7 +97,7 @@ def _fill_slots(graph: PrereqGraph, selected: Set[str], done: Set[str]) -> Dict[
     known = selected | done
     for name in sorted(graph.elective_groups):
         rule = graph.elective_groups[name]
-        members = [code for code in sorted(graph.courses) if graph.courses[code].elective_group == name]
+        members = group_options(graph, name)
         missing = rule.required - sum(code in known for code in members)
         for number in range(1, missing + 1):
             ready = [
@@ -180,10 +187,7 @@ def build_problem(
     """
     done = _normalized(completed, graph)
     chosen = _normalized(chosen_electives, graph)
-    mandatory = {
-        code for code, course in graph.courses.items()
-        if course.required and course.elective_group not in graph.elective_groups
-    }
+    mandatory = {code for code, course in graph.courses.items() if course.required}
     selected = _with_requisites(graph, mandatory | chosen, done)
     slot_of = _fill_slots(graph, selected, done)
     sources = sorted(selected | set(slot_of))
@@ -243,11 +247,6 @@ def build_problem(
         min(suggested[i] for i in group_index[g]),
         groups[g],
     ))
-    lightest = {
-        name: min(c.credits for c in graph.courses.values() if c.elective_group == name)
-        for name in graph.elective_groups
-        if any(c.elective_group == name for c in graph.courses.values())
-    }
     return Problem(
         codes=tuple(slot_of.get(code, code) for code in order),
         credits=tuple(credits),
@@ -259,7 +258,10 @@ def build_problem(
         failure=tuple(rates),
         opens=tuple(tuple(sorted(items)) for items in opens),
         tail=tuple(tail),
-        slots={index[code]: lightest[graph.courses[code].elective_group] for code in slot_of},
+        slots={
+            index[code]: min(graph.courses[c].credits for c in group_options(graph, graph.courses[code].elective_group))
+            for code in slot_of
+        },
         earned=earned,
         priority=tuple(priority),
     )
