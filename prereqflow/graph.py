@@ -1,14 +1,13 @@
-"""Grafo dirigido de prerrequisitos académicos.
+"""Plan de estudios como grafo de prerrequisitos y correquisitos.
 
-Implementa la clase PrereqGraph que modela un plan de estudios como un
-grafo dirigido acíclico (DAG). Proporciona operaciones fundamentales:
-inserción/eliminación de nodos y aristas, detección de ciclos,
-ordenamiento topológico, cierre transitivo de prerrequisitos,
-cálculo de profundidad de dependencias y consulta de cursos elegibles.
+PrereqGraph guarda las materias, sus relaciones en ambos sentidos y los
+datos del programa, y se convierte desde y hacia el JSON de un plan. No
+comprueba ciclos ni contradicciones: eso lo hace ``validation`` antes de
+construirlo. Para editar un plan se cambia su diccionario y se construye
+otro grafo.
 """
 
-from graphlib import CycleError, TopologicalSorter
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Dict, Optional, Set, Tuple
 
 from .models import Course, ElectiveRule
 
@@ -28,7 +27,7 @@ class PrereqGraph:
         prerequisites: Mapeo de código de curso al conjunto de sus
             prerrequisitos directos.
         dependents: Mapeo inverso: código de curso al conjunto de cursos
-            que dependen directament de él.
+            que dependen directamente de él.
         co_requisites: Mapeo de código de curso al conjunto de sus
             corequisitos (relación simétrica).
         assumed_prerequisites: Pares (curso, prerrequisito) que son un
@@ -138,63 +137,6 @@ class PrereqGraph:
         self.co_requisites.setdefault(course_code, set()).add(co_req_code)
         self.co_requisites.setdefault(co_req_code, set()).add(course_code)
 
-    def remove_course(self, course_code: str) -> None:
-        """Elimina un curso y todas sus relaciones del grafo.
-
-        Limpia todas las referencias al curso en las estructuras de
-        prerrequisitos, dependientes y corequisitos antes de eliminarlo.
-
-        Args:
-            course_code: Código del curso a eliminar.
-
-        Complejidad: O(V + E) en el peor caso.
-        """
-        course_code = course_code.strip().upper()
-        if course_code not in self.courses:
-            return
-        for prereq in self.prerequisites.get(course_code, set()):
-            self.dependents.get(prereq, set()).discard(course_code)
-        for dependent in self.dependents.get(course_code, set()):
-            self.prerequisites.get(dependent, set()).discard(course_code)
-        for partners in self.co_requisites.values():
-            partners.discard(course_code)
-        self.assumed_prerequisites = {
-            pair for pair in self.assumed_prerequisites if course_code not in pair
-        }
-        self.prerequisites.pop(course_code, None)
-        self.dependents.pop(course_code, None)
-        self.co_requisites.pop(course_code, None)
-        self.courses.pop(course_code, None)
-
-    def remove_prerequisite(self, course_code: str, prereq_code: str) -> None:
-        """Elimina una relación de prerrequisito específica.
-
-        Args:
-            course_code: Código del curso que tenía el prerrequisito.
-            prereq_code: Código del prerrequisito a eliminar.
-
-        Complejidad: O(1).
-        """
-        course_code = course_code.strip().upper()
-        prereq_code = prereq_code.strip().upper()
-        self.prerequisites.get(course_code, set()).discard(prereq_code)
-        self.dependents.get(prereq_code, set()).discard(course_code)
-        self.assumed_prerequisites.discard((course_code, prereq_code))
-
-    def remove_co_requisite(self, course_code: str, co_req_code: str) -> None:
-        """Elimina una relación de corequisito (en ambos sentidos).
-
-        Args:
-            course_code: Código del primer curso.
-            co_req_code: Código del segundo curso.
-
-        Complejidad: O(1).
-        """
-        course_code = course_code.strip().upper()
-        co_req_code = co_req_code.strip().upper()
-        self.co_requisites.get(course_code, set()).discard(co_req_code)
-        self.co_requisites.get(co_req_code, set()).discard(course_code)
-
     def get_prerequisites(self, course_code: str) -> Set[str]:
         """Retorna los prerrequisitos directos de un curso.
 
@@ -256,34 +198,6 @@ class PrereqGraph:
             pending.extend(new)
         return closure
 
-    def course_dependency_depth(self, course_code: str) -> int:
-        """Calcula la profundidad máxima de la cadena de prerrequisitos.
-
-        La profundidad es la longitud de la cadena más larga de
-        prerrequisitos que debe completarse antes de este curso.
-        Un curso sin prerrequisitos tiene profundidad 0.
-
-        Args:
-            course_code: Código del curso a consultar.
-
-        Returns:
-            Profundidad máxima de dependencias.
-
-        Raises:
-            ValueError: Si el curso depende de un ciclo.
-
-        Complejidad: O(V + E) en el peor caso.
-        """
-        course_code = course_code.strip().upper()
-        prerequisites = {
-            code: self.get_prerequisites(code)
-            for code in self.get_prerequisite_closure(course_code) | {course_code}
-        }
-        depth: Dict[str, int] = {}
-        for code in TopologicalSorter(prerequisites).static_order():
-            depth[code] = max((depth[prereq] + 1 for prereq in prerequisites[code]), default=0)
-        return depth[course_code]
-
     def completed_credits(self, completed: Set[str]) -> int:
         """Calcula el total de créditos de un conjunto de cursos completados.
 
@@ -300,87 +214,6 @@ class PrereqGraph:
             for code in completed
             if code in self.courses
         )
-
-    def detect_cycle(self) -> bool:
-        """Detecta si el grafo contiene algún ciclo.
-
-        Returns:
-            True si se detecta al menos un ciclo en el grafo.
-
-        Complejidad: O(V + E).
-        """
-        try:
-            TopologicalSorter(self.prerequisites).prepare()
-        except CycleError:
-            return True
-        return False
-
-    def topological_sort(self) -> List[Course]:
-        """Genera un ordenamiento topológico determinista del grafo.
-
-        Produce una ordenación lineal de los cursos tal que todos los
-        prerrequisitos aparecen antes que los cursos que los requieren.
-        Lanza un error si el grafo contiene ciclos.
-
-        Returns:
-            Lista de cursos en orden topológico.
-
-        Raises:
-            ValueError: Si el grafo contiene ciclos.
-
-        Complejidad: O(V log V + E log E) por el orden alfabético.
-        """
-        if self.detect_cycle():
-            raise ValueError("The course graph contains a cycle and cannot be sorted")
-        prerequisites = {code: sorted(self.prerequisites[code]) for code in sorted(self.courses)}
-        return [self.courses[code] for code in TopologicalSorter(prerequisites).static_order()]
-
-    def eligible_courses(
-        self,
-        completed: Optional[Set[str]] = None,
-        semester: Optional[int] = None,
-        completed_credits: Optional[int] = None,
-    ) -> List[Course]:
-        """Retorna los cursos que pueden cursarse dado el estado actual.
-
-        Un curso es elegible si cumple todas las siguientes condiciones:
-        - No ha sido completado.
-        - Todos sus prerrequisitos están completados.
-        - Si tiene requisito de créditos mínimos, estos están satisfechos.
-        - Si se especifica un semestre, el curso se ofrece en él.
-        - Sus corequisitos, directos o encadenados, también son elegibles
-          (o ya están completados).
-
-        Args:
-            completed: Conjunto de códigos de cursos ya aprobados.
-            semester: Semestre para el cual se consulta elegibilidad.
-            completed_credits: Total de créditos aprobados. Si es None,
-                se calcula automáticamente.
-
-        Returns:
-            Lista de cursos elegibles ordenados por código.
-
-        Complejidad: O(V log V + E).
-        """
-        completed = {code.strip().upper() for code in (completed or set())}
-        if completed_credits is None:
-            completed_credits = self.completed_credits(completed)
-        blocked = {
-            code
-            for code, course in self.courses.items()
-            if code not in completed
-            and (
-                not self.prerequisites[code] <= completed
-                or completed_credits < (course.min_completed_credits or 0)
-                or (semester is not None and not course.is_offered_in_semester(semester))
-            )
-        }
-        pending = list(blocked)
-        while pending:
-            new = self.co_requisites[pending.pop()] - completed - blocked
-            blocked |= new
-            pending.extend(new)
-        return [self.courses[code] for code in sorted(self.courses.keys() - completed - blocked)]
 
     def to_dict(self) -> Dict[str, object]:
         """Convierte el grafo completo a un diccionario serializable.

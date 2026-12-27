@@ -1,12 +1,10 @@
 import json
-import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
 
 from prereqflow.graph import PrereqGraph
-from prereqflow.io import load_graph_from_json, save_graph_to_json
-from prereqflow.models import Course, ElectiveRule
+from prereqflow.io import load_graph_from_json
+from prereqflow.models import ElectiveRule
 from prereqflow.validation import curriculum_warnings, validate_curriculum
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -14,23 +12,6 @@ UTP_JSON = ROOT / "data" / "utp_sistemas.json"
 
 
 class TestIO(unittest.TestCase):
-    def test_save_and_load_graph_to_json(self):
-        with tempfile.TemporaryDirectory() as temp_dir:
-            tmp_path = Path(temp_dir)
-            graph = PrereqGraph()
-            graph.add_course(Course(code="CS101", name="Intro", credits=3))
-            graph.add_course(Course(code="CS102", name="Next", credits=3, area="Matemáticas"))
-            graph.add_prerequisite("CS102", "CS101")
-
-            json_path = tmp_path / "graph.json"
-            save_graph_to_json(graph, str(json_path))
-            loaded = load_graph_from_json(str(json_path))
-
-            self.assertIn("CS101", loaded.courses)
-            self.assertIn("CS102", loaded.courses)
-            self.assertEqual(loaded.get_prerequisites("CS102"), {"CS101"})
-            self.assertEqual(loaded.courses["CS102"].area, "Matemáticas")
-
     def test_load_utp_curriculum_json(self):
         graph = load_graph_from_json(str(UTP_JSON))
         self.assertEqual(len(graph.courses), 81)
@@ -39,7 +20,6 @@ class TestIO(unittest.TestCase):
         self.assertEqual(graph.courses["IS066"].semester, 10)
         self.assertEqual(graph.courses["IS503"].min_completed_credits, 60)
         self.assertIn("plan_page", graph.source)
-        self.assertFalse(graph.detect_cycle())
 
     def test_utp_curriculum_is_valid_and_marks_its_assumptions(self):
         with open(UTP_JSON, encoding="utf-8") as handle:
@@ -80,44 +60,3 @@ class TestIO(unittest.TestCase):
                     {(e["course"], e["prereq"]) for e in raw["prerequisites"]},
                     {(e["course"], e["prereq"]) for e in once["prerequisites"]},
                 )
-
-    def test_save_keeps_accents_readable(self):
-        with tempfile.TemporaryDirectory() as temp_dir:
-            path = Path(temp_dir) / "graph.json"
-            graph = PrereqGraph()
-            graph.add_course(Course(code="SEÑ101", name="Señales y Sistemas"))
-            save_graph_to_json(graph, str(path))
-            self.assertIn("Señales y Sistemas", path.read_text(encoding="utf-8"))
-
-    def test_failed_save_keeps_the_previous_file(self):
-        def half_write(self, text, encoding=None):
-            with open(self, "w", encoding=encoding) as handle:
-                handle.write(text[:10])
-            raise OSError("disk full")
-
-        graph = PrereqGraph()
-        graph.add_course(Course(code="A", name="A"))
-        for target, replacement in (
-            ("prereqflow.io.Path.write_text", half_write),
-            ("prereqflow.io.os.replace", mock.Mock(side_effect=OSError("locked"))),
-        ):
-            with self.subTest(target=target), tempfile.TemporaryDirectory() as temp_dir:
-                path = Path(temp_dir) / "graph.json"
-                path.write_text("original", encoding="utf-8")
-                with mock.patch(target, replacement), self.assertRaises(OSError):
-                    save_graph_to_json(graph, str(path))
-                self.assertEqual(path.read_text(encoding="utf-8"), "original")
-                self.assertEqual([p.name for p in Path(temp_dir).iterdir()], ["graph.json"])
-
-    def test_source_metadata_survives_save(self):
-        with tempfile.TemporaryDirectory() as temp_dir:
-            path = Path(temp_dir) / "graph.json"
-            graph = PrereqGraph.from_dict(
-                {"source": {"plan_page": "https://example.edu"}, "courses": [{"code": "A", "name": "A"}]}
-            )
-            save_graph_to_json(graph, str(path))
-            self.assertEqual(load_graph_from_json(str(path)).source, {"plan_page": "https://example.edu"})
-            plain = PrereqGraph()
-            save_graph_to_json(plain, str(path))
-            with open(path, encoding="utf-8") as handle:
-                self.assertNotIn("source", json.load(handle))

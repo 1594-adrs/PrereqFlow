@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from prereqflow.uploader import _process_json_upload
+from prereqflow.state import parse_plan
 from prereqflow.validation import (
     MAX_COURSES,
     MAX_RELATIONS,
@@ -229,12 +229,12 @@ class TestCurriculumWarnings(unittest.TestCase):
         self.assert_only_warning({"courses": []}, "no tiene materias")
 
 
-class TestUploaderValidation(unittest.TestCase):
-    def test_upload_rejects_invalid_curriculum_with_all_messages(self):
+class TestUploadedPlan(unittest.TestCase):
+    def test_rejection_lists_every_error_in_its_own_line(self):
         data = {"courses": [_course("A", "2"), _course("B", 1, credits=0)]}
         with self.assertRaises(ValueError) as ctx:
-            _process_json_upload(json.dumps(data).encode("utf-8"), "bad.json")
-        message = str(ctx.exception)
-        self.assertIn("2 error(es)", message)
-        self.assertIn("- A: revisa el semestre sugerido", message)
-        self.assertIn("- B: revisa los créditos", message)
+            parse_plan(json.dumps(data).encode("utf-8"))
+        lines = str(ctx.exception).splitlines()
+        self.assertEqual(len(lines), 2)
+        self.assertIn("A: revisa el semestre sugerido", lines[0])
+        self.assertIn("B: revisa los créditos", lines[1])
