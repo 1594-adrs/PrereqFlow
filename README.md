@@ -1,171 +1,147 @@
 # PrereqFlow
 
-![Python](https://img.shields.io/badge/Python-3.14-blue)
-![Streamlit](https://img.shields.io/badge/Streamlit-1.27+-red)
-![PyVis](https://img.shields.io/badge/PyVis-0.3.1+-green)
-![Tests](https://img.shields.io/badge/tests-50/50-passing-brightgreen)
-![License](https://img.shields.io/badge/license-MIT-yellow)
-![GitHub](https://img.shields.io/badge/github-1594--adrs/PrereqFlow-blue)
+[Versión en español](README.es.md)
 
-**Plataforma web para la exploración visual interactiva y gestión dinámica de rutas curriculares.** PrereqFlow modela planes de estudio universitarios como grafos acíclicos dirigidos (DAG) y ofrece un entorno completo para visualizar, editar, planificar y dar seguimiento al progreso académico.
+<!-- TODO(user): add "Live demo: <url>" here once the app is deployed on Streamlit Community Cloud. -->
 
----
+**Which courses can't you afford to fail?** A university degree is a prerequisite graph: fail one course and every course that depends on it moves back a semester, sometimes pushing back graduation. PrereqFlow models a curriculum as a directed acyclic graph, builds a semester plan under your credit cap, and marks every course whose failure delays your degree.
 
-## 🚀 Características principales
+![Semester plan with critical courses in orange; failing IS634 in semester 6 pushes four courses back and graduation from semester 10 to 11](docs/img/plan-slack.webp)
 
-| Característica | Descripción |
-|---|---|
-| **Visualización interactiva** | Grafo dirigido con física de nodos, zoom, paneo y colores por área académica |
-| **Planificador semestral** | 3 modos: balanceado, rápido, bajo riesgo |
-| **Edición en caliente** | Agregar, modificar y eliminar cursos y dependencias en tiempo real |
-| **Carga Drag & Drop** | Arrastrar y soltar archivos JSON para cargar currículos personalizados |
-| **Seguimiento multi-periodo** | Registro de progreso semestre a semestre con métricas de avance |
-| **Electivas inteligentes** | Grupos electivos con reglas de selección configurables |
-| **Simulador what-if** | Exploración de rutas alternativas sin modificar el registro real |
-| **Persistencia** | Carga/guardado en JSON |
-| **Interfaz web** | Construida con Streamlit, sin instalación de servidores adicionales |
-| **Caso de estudio** | Currículo de Ingeniería de Sistemas UTP (64 asignaturas, 10 semestres) |
+## The answer for the UTP curriculum
 
-## 🧰 Tecnologías
+Source: `data/utp_sistemas.json`, Ingeniería de Sistemas y Computación (SNIES 269), Universidad Tecnológica de Pereira. Semester layout, codes and credits come from the official plan page (retrieved 2026-11-07; the page publishes no plan version or agreement number), and prerequisites come from the 2018 course syllabi. The full list of sources is in the file's `source` key.
 
-| Tecnología | Propósito |
-|---|---|
-| Python 3.14 | Lenguaje principal |
-| Streamlit 1.24+ | Framework de interfaz web reactiva |
-| PyVis 0.3.1+ / vis-network 9.1.2 | Visualización interactiva de grafos |
-| pytest 8.0+ | Pruebas unitarias |
+Prerequisites alone force a degree of at least **7 semesters**, even with unlimited credits. These chains set that minimum; every semester you lose on one of them comes out of the buffer the official 10-semester layout gives you (3 semesters for each of these courses). Solid arrows are prerequisites, dotted links are co-requisites (taken in the same semester), and `S` is the semester in the official layout.
 
-## 📋 Requisitos del sistema
+```mermaid
+flowchart LR
+    CB1B3["CB1B3 Matemáticas Fundamentales<br/>S1"]
+    IS105["IS105 Programación I<br/>S1"]
+    CB234["CB234 Física I<br/>S2"]
+    CB2A3["CB2A3 Cálculo Diferencial<br/>S2"]
+    IS284["IS284 Programación II<br/>S2"]
+    CB334["CB334 Física II<br/>S3"]
+    CB342["CB342 Laboratorio de Física II<br/>S3"]
+    CB3A4["CB3A4 Cálculo Integral<br/>S3"]
+    IS304["IS304 Estructura de Datos<br/>S3"]
+    CB434["CB434 Física III<br/>S4"]
+    CB442["CB442 Laboratorio de Física III<br/>S4"]
+    IS644["IS644 Base de Datos I<br/>S6"]
+    IS714["IS714 Ingeniería de Software I<br/>S7"]
+    IS723["IS723 Comunicaciones I<br/>S7"]
+    IS823["IS823 Comunicaciones II<br/>S8"]
+    IS842["IS842 Legislación, Ética y Contratación<br/>S8"]
+    IS873["IS873 Laboratorio de Software<br/>S9"]
+    IS953["IS953 Administración de Proyectos de Software<br/>S9"]
+    IS023["IS023 Auditoría de Sistemas<br/>S10"]
+    IS042["IS042 Planeación Estratégica de Sistemas<br/>S10"]
+    IS923["IS923 Comunicaciones III<br/>S9"]
+    IS924["IS924 Arquitectura Cliente Servidor<br/>S9"]
+    IS962["IS962 Proyecto de Grado I<br/>S9"]
+    CB1B3 --> CB2A3
+    CB2A3 --> CB3A4
+    IS105 --> IS284
+    IS284 --> IS304
+    IS304 --> IS644
+    IS644 --> IS714
+    IS714 --> IS842
+    IS842 --> IS042
+    IS714 --> IS873
+    IS873 --> IS962
+    IS714 --> IS953
+    IS953 --> IS023
+    CB234 --> CB334
+    CB334 --> CB434
+    CB434 --> IS723
+    IS723 --> IS823
+    IS823 --> IS923
+    IS823 --> IS924
+    CB234 --> CB342
+    CB342 --> CB442
+    CB234 -.- CB2A3
+    CB334 -.- CB342
+    CB334 -.- CB3A4
+    CB434 -.- CB442
+    classDef critical fill:#fff1e0,stroke:#fb8500,stroke-width:2px,color:#023047
+    class CB1B3,IS105,CB234,CB2A3,IS284,CB334,CB342,CB3A4,IS304,CB434,CB442,IS644,IS714,IS723,IS823,IS842,IS873,IS953,IS023,IS042,IS923,IS924,IS962 critical
+```
 
-- Python 3.12 o superior
-- pip (gestor de paquetes)
-- Navegador web moderno
+The credit cap is what eats that buffer. With the 56 required courses (171 credits) and 18 credits per semester, the shortest possible plan is exactly 10 semesters, so a dozen or more courses end up with no slack at all; in the screenshot above, failing IS634 Electrónica Digital moves graduation to semester 11. At 20 credits per semester the shortest plan is 9 semesters.
 
-## ⚙️ Instalación y ejecución
+The official layout puts IS873 Laboratorio de Software and its dependent IS962 Proyecto de Grado I in the same semester (9), which the prerequisite graph does not allow.
+
+To regenerate the diagram from the data:
 
 ```bash
-# 1. Clonar el repositorio
+python -c "from prereqflow.io import load_graph_from_json as l; from prereqflow.critical_path import critical_path as c, earliest_semesters as e; from prereqflow.visualization import critical_chain_mermaid as m; g = l('data/utp_sistemas.json'); print(m(g, c(g, max(e(g).values())), {k: v.semester for k, v in g.courses.items()}))"
+```
+
+## Features
+
+- **Critical courses.** Every course in your plan shows its slack in text and colour: critical (0), 1 semester, or 2 or more. The prerequisite graph uses the same colours, one column per planned semester.
+- **"What if I fail…"** Pick any course in the plan to see your new graduation semester, every course that gets pushed back, and the semesters where the shifted courses would exceed your credit cap.
+
+  ![Failing IS634 in semester 6: graduation moves from semester 10 to 11 and the table lists the five courses that move](docs/img/what-if.webp)
+
+- **Four plan modes and a comparison.** Optimal (integer programming), Balanced, Fast and Low risk, compared on number of semesters and how even the credit load is.
+
+  ![Mode comparison: the optimal plan proves 10 semesters with a 0.3-credit standard deviation](docs/img/mode-comparison.webp)
+
+- **Already passed courses.** Mark them and everything is recomputed for the rest of your degree.
+- **Editor, upload and progress tracking.** Edit courses and requisites live and save them to JSON, load your own curriculum (validated: cycles, missing references, semester order), and record completed semesters.
+
+Electives are left out of the plan by default: the data lists 25 elective options but not how many of each group you must take, so including them plans all 25 (220 credits instead of 184).
+
+## How it works
+
+- **Earliest semester (ES):** the first semester a course can be taken, following prerequisites, co-requisites (same semester) and odd/even offering.
+- **Latest semester (LS):** the last semester a course can be taken without moving graduation past the end of the plan.
+- **Slack = LS − planned semester.** Slack 0 means failing the course in its planned semester delays graduation, whatever else you do. This ignores the credit cap, so slack is an upper bound: with a full load, a course with slack can still cause a delay, which is why the what-if view also checks the cap.
+- **Optimal plan (ILP):** one binary variable per course and semester; prerequisites, co-requisites, offering parity, minimum earned credits and the credit cap are constraints. It first minimises the number of semesters, then the gap between the heaviest and lightest semester, solved with PuLP and CBC. If the solver cannot prove the optimum within 10 seconds, the app shows the best heuristic plan and says so. On the UTP data it proves the optimum in under a second.
+
+## Run it
+
+Requires **Python 3.12** (the version tested; `pyproject.toml` declares `>=3.12` because current networkx and Streamlit need it).
+
+```bash
 git clone https://github.com/1594-adrs/PrereqFlow
 cd PrereqFlow
-
-# 2. Instalar dependencias
-pip install -r requirements.txt
-
-# 3. Ejecutar la aplicación
-streamlit run main.py
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt     # Windows: .venv\Scripts\pip
+.venv/bin/streamlit run main.py
 ```
 
-La aplicación se abrirá automáticamente en `http://localhost:8501`.
+The app opens at `http://localhost:8501`. The only file it writes is `data/utp_sistemas.json`, when you save from the editor; the CBC solver uses temporary files in the system temp directory and deletes them after each solve.
 
-> **Nota:** En la primera ejecución se genera automáticamente `data/utp_sistemas.json`.
+**Streamlit Community Cloud:** point the app at `main.py` and pick Python 3.12 under *Advanced settings* (Community Cloud ignores `runtime.txt`). `requirements.txt` has the runtime dependencies and `.streamlit/config.toml` the light and dark theme.
 
-## 📖 Guía de uso
-
-### Modo Planificador
-
-El modo principal permite visualizar el grafo de prerrequisitos y generar planes de estudio.
-
-1. **Panel lateral:** configure créditos máximos, semestres, tipo de plan y cursos ya cursados.
-2. **Grafo interactivo:** use zoom (rueda), paneo (arrastrar fondo), y arrastre nodos para explorar.
-3. **Plan generado:** revise la distribución semestral con cursos, créditos y áreas.
-4. **Selector de materia:** haga clic en cualquier nodo o selecciónelo del menú para ver detalles.
-
-### Modo Editor
-
-Cambie a "Editor de cursos" en la barra lateral para modificar el plan en tiempo real.
-
-- **Agregar curso:** complete el formulario con código, nombre, créditos, semestre y área.
-- **Editar curso:** seleccione un curso existente y modifique sus propiedades.
-- **Prerrequisitos:** agregue o elimine dependencias mediante selectores.
-- **Corequisitos:** gestione relaciones simétricas entre cursos.
-- **Eliminar:** remueva cursos y relaciones con un solo clic.
-- **Guardar:** persista los cambios a JSON con el botón en la barra lateral.
-
-### Modo Carga (Drag & Drop)
-
-Cambie a "Cargar archivo" para importar currículos personalizados.
-
-1. Arrastre un archivo **JSON** al área de carga.
-2. Espere la validación automática (estructura, ciclos, referencias).
-3. Revise la vista previa con todos los cursos cargados.
-4. Cambie al modo Planificador para visualizar y planificar el nuevo currículo.
-
-**Formato JSON esperado:**
-```json
-{
-  "courses": [
-    { "code": "SIS001", "name": "Matemáticas I", "credits": 4, "semester": 1 }
-  ],
-  "prerequisites": [
-    { "course": "SIS005", "prereq": "SIS004" }
-  ],
-  "co_requisites": [
-    { "course": "SIS011", "co_req": "SIS012" }
-  ]
-}
-```
-
-### Modo Seguimiento
-
-Cambie a "Seguimiento" para gestionar el progreso académico.
-
-- **Progreso:** métricas de cursos aprobados, créditos acumulados y porcentaje de avance.
-- **Registrar semestre:** seleccione los cursos aprobados y regístrelos.
-- **Electivas:** explore grupos electivos disponibles y realice selecciones.
-- **Simulador what-if:** pruebe diferentes combinaciones de cursos para ver cómo cambiaría su progreso.
-
-## 🧪 Ejecutar pruebas
+## Tests
 
 ```bash
-pytest              # Ejecuta las 50 pruebas unitarias
-pytest -v           # Modo verbose
-pytest tests/       # Pruebas de un directorio específico
+.venv/bin/pip install pytest
+.venv/bin/python -m pytest
 ```
 
-## 📁 Estructura del proyecto
+## Project layout
 
 ```
-PrereqFlow/
-├── main.py                          # Punto de entrada (Streamlit)
-├── prereqflow/                      # Paquete principal
-│   ├── __init__.py                  # Exportaciones
-│   ├── __main__.py                  # Ejecución como módulo
-│   ├── models.py                    # Modelo Course (dataclass)
-│   ├── graph.py                     # PrereqGraph (DAG)
-│   ├── planner.py                   # SemesterPlanner
-│   ├── editor.py                    # Editor interactivo
-│   ├── uploader.py                  # Carga Drag & Drop
-│   ├── tracker.py                   # Seguimiento + electivas
-│   ├── visualization.py             # Renderizado PyVis
-│   ├── io.py                        # Persistencia JSON
-│   ├── utils.py                     # Utilidades de interfaz
-│   └── modes/                       # Componentes de interfaz por modo
-│       ├── planner_ui.py            # Interfaz del Planificador
-│       ├── editor_ui.py             # Interfaz del Editor
-│       ├── uploader_ui.py           # Interfaz de Carga
-│       └── tracker_ui.py            # Interfaz de Seguimiento
-├── tests/                           # Pruebas unitarias (50 tests)
-│   ├── test_graph.py                # Pruebas de PrereqGraph
-│   ├── test_planner.py              # Pruebas del planificador
-│   ├── test_io.py                   # Pruebas de persistencia
-│   ├── test_editor.py               # Pruebas del editor
-│   ├── test_uploader.py             # Pruebas del cargador
-│   └── test_tracker.py              # Pruebas del seguidor
-├── data/
-│   ├── utp_sistemas.json            # Currículo UTP serializado
-│   └── user_data.json               # Datos de usuario (generado)
-├── examples/                        # 12 currículos JSON de ejemplo
-├── docs/                            # Documentación técnica
-├── lib/                             # Librerías frontend
-├── pyproject.toml                   # Configuración del proyecto
-├── requirements.txt                 # Dependencias
-└── README.md                        # Esta documentación
+main.py                  Streamlit entry point
+prereqflow/
+  models.py, graph.py    Course and PrereqGraph (DAG)
+  planner.py             heuristic planner (balanced, fast, low risk)
+  optimizer.py           optimal planner (ILP) and mode comparison
+  critical_path.py       ES, LS, slack, critical chains, failure simulation
+  validation.py          curriculum checks for uploads
+  visualization.py       PyVis graph and Mermaid critical chain
+  editor.py, uploader.py, tracker.py, io.py, utils.py
+  modes/                 one Streamlit screen per mode
+data/utp_sistemas.json   UTP curriculum with sources
+examples/                other curricula in JSON
+docs/                    architecture notes and screenshots
+tests/                   pytest suite
 ```
 
-## 📄 Licencia
+## License
 
-Proyecto **Open Source** distribuido bajo la **licencia MIT**.
-
-**Autor:** Andrés David Rincón Salazar  
-
-**Repositorio:** [https://github.com/1594-adrs/PrereqFlow](https://github.com/1594-adrs/PrereqFlow)
+MIT. Author: Andrés David Rincón Salazar.

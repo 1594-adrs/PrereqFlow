@@ -48,6 +48,14 @@ class TestSemesterPlanner(unittest.TestCase):
         self.assertEqual([course.code for course in plan[1]], ["CS102"])
         self.assertEqual([course.code for course in plan[2]], ["CS103"])
 
+    def test_generate_study_plan_skips_semester_with_nothing_offered(self):
+        graph = PrereqGraph()
+        graph.add_course(Course(code="A", name="A", semester_offered="odd"))
+        graph.add_course(Course(code="B", name="B", semester_offered="odd"))
+        graph.add_prerequisite("B", "A")
+        plan = generate_study_plan(graph, max_credits=6, max_semesters=4)
+        self.assertEqual([[c.code for c in semester] for semester in plan], [["A"], [], ["B"]])
+
     def test_generate_study_plan_with_min_completed_credits(self):
         graph = PrereqGraph()
         graph.add_course(Course(code="CS101", name="Intro", credits=3))

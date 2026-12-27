@@ -30,6 +30,8 @@ class PrereqGraph:
             que dependen directament de él.
         co_requisites: Mapeo de código de curso al conjunto de sus
             corequisitos (relación simétrica).
+        source: Metadatos de procedencia del currículo (clave JSON
+            'source'); se conservan al guardar.
     """
 
     def __init__(self) -> None:
@@ -37,6 +39,7 @@ class PrereqGraph:
         self.prerequisites: Dict[str, Set[str]] = {}
         self.dependents: Dict[str, Set[str]] = {}
         self.co_requisites: Dict[str, Set[str]] = {}
+        self.source: Dict[str, object] = {}
 
     def add_course(self, course: Course) -> None:
         """Agrega un curso al grafo.
@@ -64,6 +67,11 @@ class PrereqGraph:
         self.co_requisites.setdefault(code, set())
         for co_req in course.co_requisites:
             self.co_requisites.setdefault(co_req.strip().upper(), set()).add(code)
+        # Links only to known courses so a dangling code never makes this course unplannable.
+        for partner in list(self.co_requisites[code]) + [c.strip().upper() for c in course.co_requisites]:
+            if partner in self.courses and partner != code:
+                self.co_requisites[code].add(partner)
+                self.co_requisites[partner].add(code)
 
     def add_prerequisite(self, course_code: str, prereq_code: str) -> None:
         """Agrega una relación de prerrequisito entre dos cursos.
@@ -429,7 +437,9 @@ class PrereqGraph:
 
         Complejidad: O(V + E).
         """
+        data: Dict[str, object] = {"source": self.source} if self.source else {}
         return {
+            **data,
             "courses": [course.to_dict() for course in self.courses.values()],
             "prerequisites": [
                 {"course": course, "prereq": prereq}
@@ -457,6 +467,7 @@ class PrereqGraph:
         Complejidad: O(V + E).
         """
         graph = PrereqGraph()
+        graph.source = dict(data.get("source") or {})
         for entry in data.get("courses", []):
             course = Course.from_dict(entry)
             graph.add_course(course)

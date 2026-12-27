@@ -8,7 +8,7 @@ version = "1.0.0"
 description = "Planificador académico basado en grafos dirigidos"
 readme = "README.md"
 license = {text = "MIT"}
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 authors = [
     {name = "Andrés David Rincón Salazar"},
 ]
@@ -22,17 +22,17 @@ classifiers = [
     "Intended Audience :: Education",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Topic :: Education",
 ]
 dependencies = [
-    "streamlit>=1.27",
-    "networkx>=3.0",
-    "pyvis>=0.3.1",
-    "pandas>=2.0",
+    "streamlit>=1.67,<2",
+    "pyvis==0.3.2",
+    "pulp>=3.3.2,<4",
 ]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
 
 [project.urls]
 Homepage = "https://github.com/1594-adrs/PrereqFlow"

@@ -57,3 +57,19 @@ def course_select_options(graph: PrereqGraph) -> Dict[str, str]:
         code: course_label(code, graph)
         for code in sorted(graph.courses.keys())
     }
+
+
+def required_only(graph: PrereqGraph) -> PrereqGraph:
+    """Copia del grafo sin las asignaturas electivas (``required=False``).
+
+    Args:
+        graph: Grafo original; no se modifica.
+
+    Returns:
+        Nuevo PrereqGraph solo con cursos obligatorios y sus relaciones.
+    """
+    copy = PrereqGraph.from_dict(graph.to_dict())
+    for course in list(copy.courses.values()):
+        if not course.required:
+            copy.remove_course(course.code)
+    return copy

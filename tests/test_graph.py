@@ -4,6 +4,26 @@ from prereqflow.graph import PrereqGraph
 from prereqflow.models import Course
 
 
+class TestDeclaredCoRequisites(unittest.TestCase):
+    def test_declared_co_requisite_is_symmetric_in_any_order(self):
+        for first, second in (("A", "B"), ("B", "A")):
+            graph = PrereqGraph()
+            courses = {
+                "A": Course(code="A", name="A", co_requisites={"B"}),
+                "B": Course(code="B", name="B"),
+            }
+            graph.add_course(courses[first])
+            graph.add_course(courses[second])
+            self.assertEqual(graph.get_co_requisites("A"), {"B"})
+            self.assertEqual(graph.get_co_requisites("B"), {"A"})
+
+    def test_unknown_declared_co_requisite_does_not_block_course(self):
+        graph = PrereqGraph()
+        graph.add_course(Course(code="A", name="A", co_requisites={"GHOST"}))
+        self.assertEqual(graph.get_co_requisites("A"), set())
+        self.assertEqual([c.code for c in graph.eligible_courses()], ["A"])
+
+
 class TestPrereqGraph(unittest.TestCase):
     def test_graph_cycle_detection(self):
         graph = PrereqGraph()

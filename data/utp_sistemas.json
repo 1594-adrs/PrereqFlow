@@ -1,24 +1,27 @@
 {
+  "source": {
+    "program": "Ingeniería de Sistemas y Computación (SNIES 269), Universidad Tecnológica de Pereira, jornada diurna, 10 semestres",
+    "plan_page": "https://ingenierias.utp.edu.co/ingenieria-en-sistemas/plan-de-estudios/ (tab \"Ingeniería de Sistemas y Computación\"; semester layout, codes, credits)",
+    "plan_page_retrieved": "2026-11-07",
+    "plan_page_version": "none published on the page",
+    "brochure_2021": "https://programasacademicos.utp.edu.co/plegable/uploads/ingenieria-sistemas-digital-2021-espan-ol.pdf (Registro calificado Res. 29805 Dic 29 2017, 7 años; Alta calidad Res. 16316 Ago 19 2016; 57 asignaturas / 183 créditos)",
+    "requisites_from": "per-course official syllabi (\"Requisitos\" field) linked from the plan page (media2.utp.edu.co/programas/76/*.pdf, 2018 editions), math syllabi media2.utp.edu.co/programas/6/*.pdf, physics EUR-ACE syllabi (media2.utp.edu.co/flash/EUR%20ACE-Formato...)",
+    "not_found": "no single official plan document with a prerequisite table was found; no Acuerdo with the current plan reachable (www2.utp.edu.co unreachable)",
+    "notes": [
+      "code = official UTP code",
+      "area derived from code prefix (CB/IS/BA/BU); the UTP documents do not classify areas",
+      "Electiva A1/A2 = 6 credits each in the 2021 brochure; modelled as choose 2 of the six 3-credit courses listed in S9/S10 on the plan page (inferred from credits, not stated explicitly)",
+      "Sports electives: page lists them under semester 2; brochure lists Deportes II (1 cr) in S2; modelled as choose 1",
+      "Courses with no official requisite source have no edges (not invented)",
+      "co_requisites are one-directional exactly as the syllabus states (Simultanea); not symmetric",
+      "min_completed_credits=60 for IS503 from the syllabus"
+    ]
+  },
   "courses": [
     {
-      "code": "SIS001",
-      "name": "Ingenier\u00eda de Sistemas y Computaci\u00f3n",
-      "credits": 2,
-      "semester": 1,
-      "area": "Formaci\u00f3n B\u00e1sica",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS002",
+      "code": "BA172",
       "name": "Humanidades I",
-      "credits": 1,
+      "credits": 2,
       "semester": 1,
       "area": "Humanidades",
       "elective_group": null,
@@ -28,74 +31,17 @@
       "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
-      "metadata": {}
+      "metadata": {
+        "utp_code": "BA172",
+        "requisite_status": "no_official_requisite_source"
+      }
     },
     {
-      "code": "SIS003",
+      "code": "BU101",
       "name": "Deportes I",
-      "credits": 5,
-      "semester": 1,
-      "area": "Formaci\u00f3n B\u00e1sica",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS004",
-      "name": "Matem\u00e1ticas I",
-      "credits": 5,
-      "semester": 1,
-      "area": "Matem\u00e1ticas",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS005",
-      "name": "Programaci\u00f3n I",
-      "credits": 2,
-      "semester": 1,
-      "area": "Computaci\u00f3n",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS006",
-      "name": "T\u00e9cnicas de la comunicaci\u00f3n oral y escrita",
-      "credits": 3,
-      "semester": 1,
-      "area": "Comunicaci\u00f3n",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS007",
-      "name": "Introducci\u00f3n a la Inform\u00e1tica",
       "credits": 1,
       "semester": 1,
-      "area": "Computaci\u00f3n",
+      "area": "Bienestar Universitario",
       "elective_group": null,
       "required": true,
       "co_requisites": [],
@@ -103,14 +49,97 @@
       "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
-      "metadata": {}
+      "metadata": {
+        "utp_code": "BU101",
+        "requisite_status": "no_official_requisite_source",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/nsoinoticiascomunicadoarlsurafusionpilacleaned6.pdf"
+      }
     },
     {
-      "code": "SIS008",
-      "name": "Deportes II",
+      "code": "CB1B3",
+      "name": "Matemáticas Fundamentales",
+      "credits": 3,
+      "semester": 1,
+      "area": "Ciencias Básicas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "CB1B3",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "Admisión",
+        "syllabus_url": "https://media2.utp.edu.co/programas/6/MATEMATICAS-FUNDAMENTALES.pdf"
+      }
+    },
+    {
+      "code": "IS105",
+      "name": "Programación I",
       "credits": 5,
+      "semester": 1,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS105",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "No tiene",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/1626_IS105%20Programacion%20I.pdf"
+      }
+    },
+    {
+      "code": "IS142",
+      "name": "Desarrollo del Pensamiento Lógico",
+      "credits": 2,
+      "semester": 1,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS142",
+        "requisite_status": "syllabus_without_requisites_field",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is142-desarrollo-del-pensamiento-logico2018web.pdf"
+      }
+    },
+    {
+      "code": "IS193",
+      "name": "Introducción a la Informática",
+      "credits": 3,
+      "semester": 1,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS193",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "Ninguno",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is193-introduccion-a-la-informaticaweb10.pdf"
+      }
+    },
+    {
+      "code": "CB2A3",
+      "name": "Cálculo Diferencial",
+      "credits": 3,
       "semester": 2,
-      "area": "Formaci\u00f3n B\u00e1sica",
+      "area": "Ciencias Básicas",
       "elective_group": null,
       "required": true,
       "co_requisites": [],
@@ -118,14 +147,19 @@
       "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
-      "metadata": {}
+      "metadata": {
+        "utp_code": "CB2A3",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "Matemáticas Fundamentales CB1B3",
+        "syllabus_url": "https://media2.utp.edu.co/programas/6/CALCULO-DIFERENCIAL.pdf"
+      }
     },
     {
-      "code": "SIS009",
-      "name": "Matem\u00e1ticas II",
+      "code": "CB223",
+      "name": "Álgebra Lineal",
       "credits": 3,
       "semester": 2,
-      "area": "Matem\u00e1ticas",
+      "area": "Ciencias Básicas",
       "elective_group": null,
       "required": true,
       "co_requisites": [],
@@ -133,63 +167,60 @@
       "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
-      "metadata": {}
+      "metadata": {
+        "utp_code": "CB223",
+        "requisite_status": "syllabus_without_requisites_field",
+        "syllabus_url": "https://media2.utp.edu.co/programas/6/ALGEBRA-LINEAL.pdf"
+      }
     },
     {
-      "code": "SIS010",
-      "name": "\u00c1lgebra Lineal",
+      "code": "CB234",
+      "name": "Física I",
       "credits": 4,
       "semester": 2,
-      "area": "Matem\u00e1ticas",
+      "area": "Ciencias Básicas",
       "elective_group": null,
       "required": true,
-      "co_requisites": [],
+      "co_requisites": [
+        "CB2A3"
+      ],
       "min_completed_credits": null,
       "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
-      "metadata": {}
+      "metadata": {
+        "utp_code": "CB234",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "Simultánea CB115 Matemáticas I o CB2A3 Cálculo Diferencial (CB115 no existe en el plan)",
+        "unmapped_requisite": "CB115 Matemáticas I (alternativa)",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/contenidos-fisica.pdf"
+      }
     },
     {
-      "code": "SIS011",
-      "name": "F\u00edsica I",
+      "code": "CB242",
+      "name": "Laboratorio de Física I",
       "credits": 2,
       "semester": 2,
-      "area": "F\u00edsica",
+      "area": "Ciencias Básicas",
       "elective_group": null,
       "required": true,
-      "co_requisites": [
-        "SIS012"
-      ],
+      "co_requisites": [],
       "min_completed_credits": null,
       "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
-      "metadata": {}
+      "metadata": {
+        "utp_code": "CB242",
+        "requisite_status": "no_official_requisite_source",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/contenidos-fisica1.pdf"
+      }
     },
     {
-      "code": "SIS012",
-      "name": "Laboratorio de F\u00edsica I",
+      "code": "IS284",
+      "name": "Programación II",
       "credits": 4,
       "semester": 2,
-      "area": "F\u00edsica",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [
-        "SIS011"
-      ],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS013",
-      "name": "Programaci\u00f3n II",
-      "credits": 2,
-      "semester": 2,
-      "area": "Computaci\u00f3n",
+      "area": "Ingeniería de Sistemas",
       "elective_group": null,
       "required": true,
       "co_requisites": [],
@@ -197,638 +228,253 @@
       "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
-      "metadata": {}
+      "metadata": {
+        "utp_code": "IS284",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "IS105 Programación I",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is204-programacion-iiweb.pdf"
+      }
     },
     {
-      "code": "SIS014",
-      "name": "Humanidades II",
-      "credits": 4,
-      "semester": 2,
-      "area": "Humanidades",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS015",
-      "name": "Matem\u00e1ticas III",
-      "credits": 4,
-      "semester": 3,
-      "area": "Matem\u00e1ticas",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS016",
-      "name": "F\u00edsica II",
-      "credits": 2,
-      "semester": 3,
-      "area": "F\u00edsica",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [
-        "SIS017"
-      ],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS017",
-      "name": "Laboratorio de F\u00edsica II",
-      "credits": 4,
-      "semester": 3,
-      "area": "F\u00edsica",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [
-        "SIS016"
-      ],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS018",
-      "name": "Estructura de Datos",
-      "credits": 3,
-      "semester": 3,
-      "area": "Computaci\u00f3n",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS019",
-      "name": "L\u00f3gica",
-      "credits": 3,
-      "semester": 3,
-      "area": "Computaci\u00f3n",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS020",
-      "name": "Matem\u00e1ticas IV",
-      "credits": 3,
-      "semester": 3,
-      "area": "Matem\u00e1ticas",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS021",
-      "name": "M\u00e9todos Num\u00e9ricos",
-      "credits": 4,
-      "semester": 3,
-      "area": "Matem\u00e1ticas",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS022",
-      "name": "F\u00edsica III",
-      "credits": 2,
-      "semester": 4,
-      "area": "F\u00edsica",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [
-        "SIS023"
-      ],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS023",
-      "name": "Laboratorio de F\u00edsica III",
-      "credits": 4,
-      "semester": 4,
-      "area": "F\u00edsica",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [
-        "SIS022"
-      ],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS024",
-      "name": "Estructura de lenguajes",
-      "credits": 3,
-      "semester": 4,
-      "area": "Computaci\u00f3n",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS025",
-      "name": "Teor\u00eda de sistemas",
-      "credits": 3,
-      "semester": 4,
-      "area": "Ingenier\u00eda",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS026",
-      "name": "Administraci\u00f3n de empresas",
-      "credits": 2,
-      "semester": 4,
-      "area": "Gesti\u00f3n",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS027",
-      "name": "Estad\u00edstica",
-      "credits": 3,
-      "semester": 4,
-      "area": "Matem\u00e1ticas",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS028",
-      "name": "Electr\u00f3nica I",
-      "credits": 2,
-      "semester": 4,
-      "area": "Electr\u00f3nica",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [
-        "SIS029"
-      ],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS029",
-      "name": "Laboratorio de Electr\u00f3nica I",
-      "credits": 3,
-      "semester": 5,
-      "area": "Electr\u00f3nica",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [
-        "SIS028"
-      ],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS030",
-      "name": "Programaci\u00f3n orientada a objetos",
-      "credits": 3,
-      "semester": 5,
-      "area": "Computaci\u00f3n",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS031",
-      "name": "Sistemas contables",
-      "credits": 3,
-      "semester": 5,
-      "area": "Gesti\u00f3n",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS032",
-      "name": "Teor\u00eda econ\u00f3mica",
-      "credits": 4,
-      "semester": 5,
-      "area": "Gesti\u00f3n",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS033",
-      "name": "Arquitectura de Computadores",
-      "credits": 4,
-      "semester": 5,
-      "area": "Computaci\u00f3n",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS034",
-      "name": "Electr\u00f3nica II",
-      "credits": 3,
-      "semester": 5,
-      "area": "Electr\u00f3nica",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [
-        "SIS045"
-      ],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS035",
-      "name": "Base de Datos I",
-      "credits": 3,
-      "semester": 5,
-      "area": "Computaci\u00f3n",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS036",
-      "name": "Contabilidad de costos",
-      "credits": 3,
-      "semester": 6,
-      "area": "Gesti\u00f3n",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS037",
-      "name": "Investigaci\u00f3n de Operaciones",
-      "credits": 2,
-      "semester": 6,
-      "area": "Gesti\u00f3n",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS038",
-      "name": "Estad\u00edstica Especial",
-      "credits": 2,
-      "semester": 6,
-      "area": "Estad\u00edstica",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS039",
-      "name": "Dibujo",
-      "credits": 4,
-      "semester": 6,
-      "area": "Dise\u00f1o",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS040",
-      "name": "Ingenier\u00eda de Software I",
-      "credits": 3,
-      "semester": 6,
-      "area": "Ingenier\u00eda de Software",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS041",
-      "name": "Comunicaciones I",
-      "credits": 4,
-      "semester": 6,
-      "area": "Redes y Comunicaciones",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS042",
-      "name": "Sistemas Operativos I",
-      "credits": 4,
-      "semester": 6,
-      "area": "Sistemas",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS043",
-      "name": "Compiladores",
-      "credits": 3,
-      "semester": 7,
-      "area": "Computaci\u00f3n",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS044",
-      "name": "Finanzas",
-      "credits": 2,
-      "semester": 7,
-      "area": "Gesti\u00f3n",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS045",
-      "name": "Laboratorio de Electr\u00f3nica II",
-      "credits": 3,
-      "semester": 7,
-      "area": "Electr\u00f3nica",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [
-        "SIS034"
-      ],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS046",
-      "name": "Ingenier\u00eda de Software II",
-      "credits": 3,
-      "semester": 7,
-      "area": "Ingenier\u00eda de Software",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [
-        "SIS052"
-      ],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS047",
-      "name": "Comunicaciones II",
-      "credits": 2,
-      "semester": 7,
-      "area": "Redes y Comunicaciones",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS048",
-      "name": "Sistemas Distribuidos",
-      "credits": 3,
-      "semester": 7,
-      "area": "Sistemas",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS049",
-      "name": "Legislaci\u00f3n, \u00e9tica y Contrataci\u00f3n",
+      "code": "BUA1",
+      "name": "Voleibol",
       "credits": 1,
-      "semester": 7,
-      "area": "Derecho y \u00c9tica",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS050",
-      "name": "Microcontroladores y Control de procesos en tiempo real",
-      "credits": 3,
-      "semester": 8,
-      "area": "Electr\u00f3nica",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [
-        "SIS051"
-      ],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS051",
-      "name": "Laboratorio de microcontroladores y Control de procesos en tiempo real",
-      "credits": 3,
-      "semester": 8,
-      "area": "Electr\u00f3nica",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [
-        "SIS050"
-      ],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS052",
-      "name": "Laboratorio de Software",
-      "credits": 3,
-      "semester": 8,
-      "area": "Ingenier\u00eda de Software",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [
-        "SIS046"
-      ],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS053",
-      "name": "Nuevas tecnolog\u00edas inform\u00e1ticas",
-      "credits": 4,
-      "semester": 8,
-      "area": "Tecnolog\u00edas",
-      "elective_group": "Tecnolog\u00edas Emergentes",
+      "semester": 2,
+      "area": "Bienestar Universitario",
+      "elective_group": "Deportes II (electiva deportiva)",
       "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
       "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
-      "metadata": {}
+      "metadata": {
+        "utp_code": "BUA1",
+        "requisite_status": "no_official_requisite_source"
+      }
     },
     {
-      "code": "SIS054",
-      "name": "Comunicaciones III",
-      "credits": 3,
-      "semester": 8,
-      "area": "Redes y Comunicaciones",
+      "code": "BUA2",
+      "name": "Baloncesto",
+      "credits": 1,
+      "semester": 2,
+      "area": "Bienestar Universitario",
+      "elective_group": "Deportes II (electiva deportiva)",
+      "required": false,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "BUA2",
+        "requisite_status": "no_official_requisite_source"
+      }
+    },
+    {
+      "code": "BUA3",
+      "name": "Fútbol",
+      "credits": 1,
+      "semester": 2,
+      "area": "Bienestar Universitario",
+      "elective_group": "Deportes II (electiva deportiva)",
+      "required": false,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "BUA3",
+        "requisite_status": "no_official_requisite_source"
+      }
+    },
+    {
+      "code": "BUA4",
+      "name": "Natación",
+      "credits": 1,
+      "semester": 2,
+      "area": "Bienestar Universitario",
+      "elective_group": "Deportes II (electiva deportiva)",
+      "required": false,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "BUA4",
+        "requisite_status": "no_official_requisite_source"
+      }
+    },
+    {
+      "code": "BUA5",
+      "name": "Taekwondo",
+      "credits": 1,
+      "semester": 2,
+      "area": "Bienestar Universitario",
+      "elective_group": "Deportes II (electiva deportiva)",
+      "required": false,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "BUA5",
+        "requisite_status": "no_official_requisite_source"
+      }
+    },
+    {
+      "code": "BUA6",
+      "name": "Tenis de Mesa",
+      "credits": 1,
+      "semester": 2,
+      "area": "Bienestar Universitario",
+      "elective_group": "Deportes II (electiva deportiva)",
+      "required": false,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "BUA6",
+        "requisite_status": "no_official_requisite_source"
+      }
+    },
+    {
+      "code": "BUA7",
+      "name": "Tenis de Campo",
+      "credits": 1,
+      "semester": 2,
+      "area": "Bienestar Universitario",
+      "elective_group": "Deportes II (electiva deportiva)",
+      "required": false,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "BUA7",
+        "requisite_status": "no_official_requisite_source"
+      }
+    },
+    {
+      "code": "BUA8",
+      "name": "Gimnasio",
+      "credits": 1,
+      "semester": 2,
+      "area": "Bienestar Universitario",
+      "elective_group": "Deportes II (electiva deportiva)",
+      "required": false,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "BUA8",
+        "requisite_status": "no_official_requisite_source"
+      }
+    },
+    {
+      "code": "BUA9",
+      "name": "Karate",
+      "credits": 1,
+      "semester": 2,
+      "area": "Bienestar Universitario",
+      "elective_group": "Deportes II (electiva deportiva)",
+      "required": false,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "BUA9",
+        "requisite_status": "no_official_requisite_source"
+      }
+    },
+    {
+      "code": "BUB1",
+      "name": "Ajedrez",
+      "credits": 1,
+      "semester": 2,
+      "area": "Bienestar Universitario",
+      "elective_group": "Deportes II (electiva deportiva)",
+      "required": false,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "BUB1",
+        "requisite_status": "no_official_requisite_source"
+      }
+    },
+    {
+      "code": "BUB2",
+      "name": "Fútbol de Salón",
+      "credits": 1,
+      "semester": 2,
+      "area": "Bienestar Universitario",
+      "elective_group": "Deportes II (electiva deportiva)",
+      "required": false,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "BUB2",
+        "requisite_status": "no_official_requisite_source"
+      }
+    },
+    {
+      "code": "BUB3",
+      "name": "Racquetball",
+      "credits": 1,
+      "semester": 2,
+      "area": "Bienestar Universitario",
+      "elective_group": "Deportes II (electiva deportiva)",
+      "required": false,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "BUB3",
+        "requisite_status": "no_official_requisite_source"
+      }
+    },
+    {
+      "code": "BUB4",
+      "name": "Atletismo",
+      "credits": 1,
+      "semester": 2,
+      "area": "Bienestar Universitario",
+      "elective_group": "Deportes II (electiva deportiva)",
+      "required": false,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "BUB4",
+        "requisite_status": "no_official_requisite_source"
+      }
+    },
+    {
+      "code": "BA372",
+      "name": "Humanidades II",
+      "credits": 2,
+      "semester": 3,
+      "area": "Humanidades",
       "elective_group": null,
       "required": true,
       "co_requisites": [],
@@ -836,14 +482,17 @@
       "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
-      "metadata": {}
+      "metadata": {
+        "utp_code": "BA372",
+        "requisite_status": "no_official_requisite_source"
+      }
     },
     {
-      "code": "SIS055",
-      "name": "Arquitectura Cliente/Servidor",
-      "credits": 3,
-      "semester": 8,
-      "area": "Computaci\u00f3n",
+      "code": "CB3A4",
+      "name": "Cálculo Integral",
+      "credits": 4,
+      "semester": 3,
+      "area": "Ciencias Básicas",
       "elective_group": null,
       "required": true,
       "co_requisites": [],
@@ -851,14 +500,646 @@
       "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
-      "metadata": {}
+      "metadata": {
+        "utp_code": "CB3A4",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "Cálculo Diferencial CB2A3",
+        "syllabus_url": "https://media2.utp.edu.co/programas/6/CALCULO-INTEGRAL-.pdf"
+      }
     },
     {
-      "code": "SIS056",
-      "name": "Gerencia Institucional",
+      "code": "CB334",
+      "name": "Física II",
+      "credits": 4,
+      "semester": 3,
+      "area": "Ciencias Básicas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [
+        "CB3A4"
+      ],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "CB334",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "CB234 Física 1, simultáneo CB215 Matemáticas II o CB3A4 Cálculo Integral",
+        "unmapped_requisite": "CB215 Matemáticas II (alternativa)",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/contenidos-fisica7.pdf"
+      }
+    },
+    {
+      "code": "CB342",
+      "name": "Laboratorio de Física II",
+      "credits": 2,
+      "semester": 3,
+      "area": "Ciencias Básicas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [
+        "CB334"
+      ],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "CB342",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "CB234 Física I, CB242 Laboratorio de Física, CB342 [sic] Física II (Simultánea)",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/contenidos-fisica12.pdf"
+      }
+    },
+    {
+      "code": "IS304",
+      "name": "Estructura de Datos",
+      "credits": 4,
+      "semester": 3,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS304",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "IS284",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is304-estructura-de-datosweb.pdf"
+      }
+    },
+    {
+      "code": "IS323",
+      "name": "Lógica",
+      "credits": 3,
+      "semester": 3,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS323",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "IS193 Introducción a la Informática",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is323-logicaweb.pdf"
+      }
+    },
+    {
+      "code": "CB4A4",
+      "name": "Cálculo Multivariado",
+      "credits": 4,
+      "semester": 4,
+      "area": "Ciencias Básicas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "CB4A4",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "Cálculo integral CB3A4",
+        "syllabus_url": "https://media2.utp.edu.co/programas/6/CALCULO-MULTIVARIADO.pdf"
+      }
+    },
+    {
+      "code": "CB434",
+      "name": "Física III",
+      "credits": 4,
+      "semester": 4,
+      "area": "Ciencias Básicas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "CB434",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "Matemáticas III (CB314) y Física II (CB334)",
+        "unmapped_requisite": "CB314 Matemáticas III",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/contenidos-fisica14.pdf"
+      }
+    },
+    {
+      "code": "CB442",
+      "name": "Laboratorio de Física III",
+      "credits": 2,
+      "semester": 4,
+      "area": "Ciencias Básicas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [
+        "CB434"
+      ],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "CB442",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "CB342 Laboratorio de Física II y CB434 Física III (Simultánea)",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/contenidos-fisica16.pdf"
+      }
+    },
+    {
+      "code": "IS453",
+      "name": "Programación III",
+      "credits": 3,
+      "semester": 4,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS453",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "IS284",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is453-programacion-iii19.pdf"
+      }
+    },
+    {
+      "code": "IS474",
+      "name": "Fundamentos de Electrónica",
+      "credits": 3,
+      "semester": 4,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS474",
+        "requisite_status": "no_official_requisite_source"
+      }
+    },
+    {
+      "code": "IS482",
+      "name": "Teoría de Sistemas",
+      "credits": 2,
+      "semester": 4,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS482",
+        "requisite_status": "syllabus_requisite_unmappable",
+        "unmapped_requisite": "CB215",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is482-teoria-general-de-sistemasweb.pdf"
+      }
+    },
+    {
+      "code": "IS543",
+      "name": "Laboratorio de Electrónica",
+      "credits": 2,
+      "semester": 4,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS543",
+        "requisite_status": "no_official_requisite_source"
+      }
+    },
+    {
+      "code": "IS405",
+      "name": "Gramáticas y Lenguajes Formales",
+      "credits": 4,
+      "semester": 5,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS405",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "IS323-R",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is405-gramaticas-y-lenguajes-formalesweb.pdf"
+      }
+    },
+    {
+      "code": "IS503",
+      "name": "Administración De Empresas",
+      "credits": 3,
+      "semester": 5,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": 60,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS503",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "60 créditos aprobados",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is503-administracion-de-empresasweb.pdf"
+      }
+    },
+    {
+      "code": "IS512",
+      "name": "Estadística",
+      "credits": 2,
+      "semester": 5,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS512",
+        "requisite_status": "syllabus_requisite_unmappable",
+        "unmapped_requisite": "CB314",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is512-estadistica.pdf"
+      }
+    },
+    {
+      "code": "IS553",
+      "name": "Programación IV",
+      "credits": 3,
+      "semester": 5,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS553",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "IS284 Programación II",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is553-programacion-ivweb.pdf"
+      }
+    },
+    {
+      "code": "IS634",
+      "name": "Electrónica Digital",
+      "credits": 3,
+      "semester": 5,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS634",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "Fundamentos de Electrónica IS474",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is634-electronica-digitalweb.pdf"
+      }
+    },
+    {
+      "code": "IS773",
+      "name": "Laboratorio de Electrónica Digital",
+      "credits": 2,
+      "semester": 5,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [
+        "IS634"
+      ],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS773",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "Laboratorio de Fundamentos de Electrónica IS543; Electrónica Digital IS634 (Simultánea)",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/1857_IS773%20Laboratorio%20de%20Electronica%20Digital.pdf"
+      }
+    },
+    {
+      "code": "CB4A3",
+      "name": "Ecuaciones Diferenciales Ordinarias",
+      "credits": 4,
+      "semester": 5,
+      "area": "Ciencias Básicas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "CB4A3",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "Cálculo Integral CB3A4 / Algebra lineal CB223",
+        "syllabus_url": "https://media2.utp.edu.co/programas/6/ECUACIONES-DIFERENCIALES-.pdf"
+      }
+    },
+    {
+      "code": "IS184",
+      "name": "Técnicas de la Comunicación",
+      "credits": 2,
+      "semester": 6,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS184",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "-",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is184-tecnicas-de-la-comunicacion2018web.pdf"
+      }
+    },
+    {
+      "code": "IS614",
+      "name": "Arquitectura de Computadores",
+      "credits": 4,
+      "semester": 6,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS614",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "IS634",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is614-arquitectura-computadoresweb.pdf"
+      }
+    },
+    {
+      "code": "IS623",
+      "name": "Computación Gráfica",
+      "credits": 3,
+      "semester": 6,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS623",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "CB223 – IS453",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is412-computacion-graficaweb.pdf"
+      }
+    },
+    {
+      "code": "IS644",
+      "name": "Base de Datos I",
+      "credits": 4,
+      "semester": 6,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS644",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "IS 304 Estructura de datos",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is644-bases-de-datos-i.pdf"
+      }
+    },
+    {
+      "code": "IS653",
+      "name": "Investigación de Operaciones",
+      "credits": 3,
+      "semester": 6,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS653",
+        "requisite_status": "syllabus_requisite_unmappable",
+        "unmapped_requisite": "CB314 Matemáticas III (syllabus code IS683)",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is683-investigacion-de-operacionesweb.pdf"
+      }
+    },
+    {
+      "code": "IS692",
+      "name": "Estadística Especial",
+      "credits": 2,
+      "semester": 6,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS692",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "IS512",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is692-estadistica-especialweb.pdf"
+      }
+    },
+    {
+      "code": "IS714",
+      "name": "Ingeniería de Software I",
+      "credits": 4,
+      "semester": 7,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS714",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "IS663 Bases de Datos I; IS463 Teoría General de Sistemas (códigos heredados; resueltos por nombre a IS644 e IS482)",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is714-ingenieria-del-software-iweb.pdf"
+      }
+    },
+    {
+      "code": "IS723",
+      "name": "Comunicaciones I",
+      "credits": 3,
+      "semester": 7,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS723",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "CB434 Física III, CB413 Matemáticas IV (CB413 no existe en el plan)",
+        "unmapped_requisite": "CB413 Matemáticas IV",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is723-comunicaciones-iweb.pdf"
+      }
+    },
+    {
+      "code": "IS734",
+      "name": "Sistemas Operativos I",
+      "credits": 4,
+      "semester": 7,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS734",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "IS614 Arquitectura de computadores",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is734-sistemas-operativos-iweb.pdf"
+      }
+    },
+    {
+      "code": "IS753",
+      "name": "Compiladores",
+      "credits": 3,
+      "semester": 7,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS753",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "IS405 Gramáticas y Lenguajes Formales",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is753-compiladoresweb.pdf"
+      }
+    },
+    {
+      "code": "IS784",
+      "name": "Inteligencia Artificial",
+      "credits": 3,
+      "semester": 7,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS784",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "IS553 – Programación IV",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is784-inteligencia-artificialweb.pdf"
+      }
+    },
+    {
+      "code": "IS053",
+      "name": "Gerencia de Proyectos",
+      "credits": 3,
+      "semester": 8,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS053",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "IS503",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is053-gerencia-de-proyectos2018web.pdf"
+      }
+    },
+    {
+      "code": "IS823",
+      "name": "Comunicaciones II",
+      "credits": 3,
+      "semester": 8,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS823",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "IS 723 COMUNICACIONES I",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is823-comunicaciones-iiweb.pdf"
+      }
+    },
+    {
+      "code": "IS842",
+      "name": "Legislación, Ética y Contratación",
       "credits": 2,
       "semester": 8,
-      "area": "Gesti\u00f3n",
+      "area": "Ingeniería de Sistemas",
       "elective_group": null,
       "required": true,
       "co_requisites": [],
@@ -866,329 +1147,652 @@
       "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
-      "metadata": {}
+      "metadata": {
+        "utp_code": "IS842",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "IS714 Ingeniería del Software I",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is842-legislacion-etica-y-contratacionweb.pdf"
+      }
     },
     {
-      "code": "SIS057",
+      "code": "IS845",
+      "name": "Computación Blanda",
+      "credits": 4,
+      "semester": 8,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS845",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "IS784 – Inteligencia Artificial.",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/1872_IS845%20Computacion%20Blanda.pdf"
+      }
+    },
+    {
+      "code": "IS884",
+      "name": "Ingeniería de Software II",
+      "credits": 4,
+      "semester": 8,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS884",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "IS714 Ingeniería del Software I",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is884-ingenieria-del-software-iiweb.pdf"
+      }
+    },
+    {
+      "code": "IS893",
+      "name": "Sistemas Distribuidos",
+      "credits": 3,
+      "semester": 8,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS893",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "IS734",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is893-sistemas-distribuidosweb.pdf"
+      }
+    },
+    {
+      "code": "IS873",
+      "name": "Laboratorio de Software",
+      "credits": 3,
+      "semester": 9,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS873",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "IS714",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is714-laboratorio-de-software.pdf"
+      }
+    },
+    {
+      "code": "IS924",
+      "name": "Arquitectura Cliente Servidor",
+      "credits": 4,
+      "semester": 9,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS924",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "IS823 Comunicaciones II",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is924-arquitectura-cliente-servidor2018web.pdf"
+      }
+    },
+    {
+      "code": "IS953",
+      "name": "Administración de Proyectos de Software",
+      "credits": 3,
+      "semester": 9,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS953",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "IS053 - IS714",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is953-administracion-de-proyectos-de-software2018web.pdf"
+      }
+    },
+    {
+      "code": "IS962",
+      "name": "Proyecto de Grado I",
+      "credits": 2,
+      "semester": 9,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS962",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "IS873",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is962-proyecto-de-grado-i2018web.pdf"
+      }
+    },
+    {
+      "code": "IS9A3",
+      "name": "Redes y Telecomunicaciones III",
+      "credits": 3,
+      "semester": 9,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": "Electiva A1 (Base)",
+      "required": false,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS9A3",
+        "requisite_status": "no_official_requisite_source"
+      }
+    },
+    {
+      "code": "IS9B3",
+      "name": "Ingeniería del Software III",
+      "credits": 3,
+      "semester": 9,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": "Electiva A1 (Base)",
+      "required": false,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS9B3",
+        "requisite_status": "no_official_requisite_source"
+      }
+    },
+    {
+      "code": "IS9C3",
+      "name": "Inteligencia Artificial III",
+      "credits": 3,
+      "semester": 9,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": "Electiva A1 (Base)",
+      "required": false,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS9C3",
+        "requisite_status": "no_official_requisite_source"
+      }
+    },
+    {
+      "code": "IS9D3",
+      "name": "Hpc (High Performance Computing) I",
+      "credits": 3,
+      "semester": 9,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": "Electiva A1 (Base)",
+      "required": false,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS9D3",
+        "requisite_status": "no_official_requisite_source"
+      }
+    },
+    {
+      "code": "IS943",
       "name": "Sistemas Expertos",
       "credits": 3,
       "semester": 9,
-      "area": "Computaci\u00f3n",
-      "elective_group": null,
-      "required": true,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": "Electiva A1 (Base)",
+      "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
       "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
-      "metadata": {}
+      "metadata": {
+        "utp_code": "IS943",
+        "requisite_status": "no_official_requisite_source"
+      }
     },
     {
-      "code": "SIS058",
-      "name": "Proyecto de Grado I",
+      "code": "IS923",
+      "name": "Comunicaciones III",
       "credits": 3,
       "semester": 9,
-      "area": "Proyecto",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": 120,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": [
-        1,
-        2
-      ],
-      "metadata": {}
-    },
-    {
-      "code": "SIS059",
-      "name": "Administraci\u00f3n de Informaci\u00f3n",
-      "credits": 1,
-      "semester": 9,
-      "area": "Gesti\u00f3n",
-      "elective_group": null,
-      "required": true,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": "Electiva A1 (Base)",
+      "required": false,
       "co_requisites": [],
       "min_completed_credits": null,
       "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
-      "metadata": {}
+      "metadata": {
+        "utp_code": "IS923",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "IS 823 COMUNICACIONES II",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is923-comunicaciones-iiiweb.pdf"
+      }
     },
     {
-      "code": "SIS060",
-      "name": "Auditor\u00eda de Sistemas",
-      "credits": 2,
-      "semester": 9,
-      "area": "Auditor\u00eda",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS061",
-      "name": "Constituci\u00f3n Pol\u00edtica",
-      "credits": 3,
-      "semester": 9,
-      "area": "Derecho",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS062",
-      "name": "Planeaci\u00f3n estrat\u00e9gica de Sistemas",
-      "credits": 6,
-      "semester": 9,
-      "area": "Gerencia",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS063",
-      "name": "Gerencia de proyectos",
-      "credits": 3,
-      "semester": 9,
-      "area": "Gesti\u00f3n",
-      "elective_group": null,
-      "required": true,
-      "co_requisites": [],
-      "min_completed_credits": null,
-      "weight": 1.0,
-      "difficulty": 1.0,
-      "semester_offered": null,
-      "metadata": {}
-    },
-    {
-      "code": "SIS064",
-      "name": "Proyecto de Grado II",
+      "code": "IS023",
+      "name": "Auditoría de Sistemas",
       "credits": 3,
       "semester": 10,
-      "area": "Proyecto",
+      "area": "Ingeniería de Sistemas",
       "elective_group": null,
       "required": true,
       "co_requisites": [],
-      "min_completed_credits": 140,
+      "min_completed_credits": null,
       "weight": 1.0,
       "difficulty": 1.0,
-      "semester_offered": [
-        1,
-        2
-      ],
-      "metadata": {}
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS023",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "IS953",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is023-auditoria-de-sistemas2018web.pdf"
+      }
+    },
+    {
+      "code": "IS031",
+      "name": "Constitución Política",
+      "credits": 1,
+      "semester": 10,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS031",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "0",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is031-constitucion-politica2018web.pdf"
+      }
+    },
+    {
+      "code": "IS066",
+      "name": "Proyecto de Grado II",
+      "credits": 6,
+      "semester": 10,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS066",
+        "requisite_status": "no_official_requisite_source"
+      }
+    },
+    {
+      "code": "IS073",
+      "name": "Emprendimiento",
+      "credits": 3,
+      "semester": 10,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": null,
+      "required": true,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS073",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "IS893-R",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is073-emprendimiento2018web.pdf"
+      }
+    },
+    {
+      "code": "IS0A3",
+      "name": "Redes y Telecomunicaciones IV",
+      "credits": 3,
+      "semester": 10,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": "Electiva A2 (Base)",
+      "required": false,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS0A3",
+        "requisite_status": "no_official_requisite_source"
+      }
+    },
+    {
+      "code": "IS0B3",
+      "name": "Ingeniería del Software IV",
+      "credits": 3,
+      "semester": 10,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": "Electiva A2 (Base)",
+      "required": false,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS0B3",
+        "requisite_status": "no_official_requisite_source"
+      }
+    },
+    {
+      "code": "IS0C3",
+      "name": "Inteligencia Artificial IV",
+      "credits": 3,
+      "semester": 10,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": "Electiva A2 (Base)",
+      "required": false,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS0C3",
+        "requisite_status": "no_official_requisite_source"
+      }
+    },
+    {
+      "code": "IS0D3",
+      "name": "Hpc (High Performance Computing) II",
+      "credits": 3,
+      "semester": 10,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": "Electiva A2 (Base)",
+      "required": false,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS0D3",
+        "requisite_status": "no_official_requisite_source"
+      }
+    },
+    {
+      "code": "IS042",
+      "name": "Planeación Estratégica de Sistemas",
+      "credits": 3,
+      "semester": 10,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": "Electiva A2 (Base)",
+      "required": false,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS042",
+        "requisite_status": "syllabus_requisites",
+        "requisite_raw": "IS 842",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is042-planeacion-estrategica-de-sistemas2018web.pdf"
+      }
+    },
+    {
+      "code": "IS013",
+      "name": "Administración de Sistemas de Información",
+      "credits": 3,
+      "semester": 10,
+      "area": "Ingeniería de Sistemas",
+      "elective_group": "Electiva A2 (Base)",
+      "required": false,
+      "co_requisites": [],
+      "min_completed_credits": null,
+      "weight": 1.0,
+      "difficulty": 1.0,
+      "semester_offered": null,
+      "metadata": {
+        "utp_code": "IS013",
+        "requisite_status": "syllabus_requisite_unmappable",
+        "unmapped_requisite": "IS833 Sistemas Operativos II",
+        "syllabus_url": "https://media2.utp.edu.co/programas/76/is013-administracion-de-sistemas-de-informacion2018web.pdf"
+      }
     }
   ],
   "prerequisites": [
     {
-      "course": "SIS005",
-      "prereq": "SIS004"
+      "course": "CB2A3",
+      "prereq": "CB1B3"
     },
     {
-      "course": "SIS005",
-      "prereq": "SIS007"
+      "course": "IS284",
+      "prereq": "IS105"
     },
     {
-      "course": "SIS009",
-      "prereq": "SIS004"
+      "course": "CB3A4",
+      "prereq": "CB2A3"
     },
     {
-      "course": "SIS013",
-      "prereq": "SIS005"
+      "course": "CB334",
+      "prereq": "CB234"
     },
     {
-      "course": "SIS015",
-      "prereq": "SIS009"
+      "course": "CB342",
+      "prereq": "CB234"
     },
     {
-      "course": "SIS016",
-      "prereq": "SIS011"
+      "course": "CB342",
+      "prereq": "CB242"
     },
     {
-      "course": "SIS017",
-      "prereq": "SIS012"
+      "course": "IS304",
+      "prereq": "IS284"
     },
     {
-      "course": "SIS018",
-      "prereq": "SIS005"
+      "course": "IS323",
+      "prereq": "IS193"
     },
     {
-      "course": "SIS020",
-      "prereq": "SIS015"
+      "course": "CB4A4",
+      "prereq": "CB3A4"
     },
     {
-      "course": "SIS022",
-      "prereq": "SIS016"
+      "course": "CB434",
+      "prereq": "CB334"
     },
     {
-      "course": "SIS023",
-      "prereq": "SIS017"
+      "course": "CB442",
+      "prereq": "CB342"
     },
     {
-      "course": "SIS030",
-      "prereq": "SIS013"
+      "course": "IS453",
+      "prereq": "IS284"
     },
     {
-      "course": "SIS030",
-      "prereq": "SIS018"
+      "course": "IS405",
+      "prereq": "IS323"
     },
     {
-      "course": "SIS031",
-      "prereq": "SIS036"
+      "course": "IS553",
+      "prereq": "IS284"
     },
     {
-      "course": "SIS035",
-      "prereq": "SIS013"
+      "course": "IS634",
+      "prereq": "IS474"
     },
     {
-      "course": "SIS038",
-      "prereq": "SIS027"
+      "course": "IS773",
+      "prereq": "IS543"
     },
     {
-      "course": "SIS040",
-      "prereq": "SIS030"
+      "course": "CB4A3",
+      "prereq": "CB3A4"
     },
     {
-      "course": "SIS043",
-      "prereq": "SIS019"
+      "course": "CB4A3",
+      "prereq": "CB223"
     },
     {
-      "course": "SIS043",
-      "prereq": "SIS018"
+      "course": "IS614",
+      "prereq": "IS634"
     },
     {
-      "course": "SIS044",
-      "prereq": "SIS026"
+      "course": "IS623",
+      "prereq": "CB223"
     },
     {
-      "course": "SIS045",
-      "prereq": "SIS034"
+      "course": "IS623",
+      "prereq": "IS453"
     },
     {
-      "course": "SIS046",
-      "prereq": "SIS040"
+      "course": "IS644",
+      "prereq": "IS304"
     },
     {
-      "course": "SIS048",
-      "prereq": "SIS042"
+      "course": "IS692",
+      "prereq": "IS512"
     },
     {
-      "course": "SIS048",
-      "prereq": "SIS033"
+      "course": "IS714",
+      "prereq": "IS644"
     },
     {
-      "course": "SIS051",
-      "prereq": "SIS050"
+      "course": "IS714",
+      "prereq": "IS482"
     },
     {
-      "course": "SIS052",
-      "prereq": "SIS046"
+      "course": "IS723",
+      "prereq": "CB434"
     },
     {
-      "course": "SIS055",
-      "prereq": "SIS035"
+      "course": "IS734",
+      "prereq": "IS614"
     },
     {
-      "course": "SIS055",
-      "prereq": "SIS042"
+      "course": "IS753",
+      "prereq": "IS405"
     },
     {
-      "course": "SIS058",
-      "prereq": "SIS046"
+      "course": "IS784",
+      "prereq": "IS553"
     },
     {
-      "course": "SIS059",
-      "prereq": "SIS035"
+      "course": "IS053",
+      "prereq": "IS503"
     },
     {
-      "course": "SIS061",
-      "prereq": "SIS049"
+      "course": "IS823",
+      "prereq": "IS723"
     },
     {
-      "course": "SIS063",
-      "prereq": "SIS044"
+      "course": "IS842",
+      "prereq": "IS714"
     },
     {
-      "course": "SIS064",
-      "prereq": "SIS063"
+      "course": "IS845",
+      "prereq": "IS784"
     },
     {
-      "course": "SIS064",
-      "prereq": "SIS058"
+      "course": "IS884",
+      "prereq": "IS714"
+    },
+    {
+      "course": "IS893",
+      "prereq": "IS734"
+    },
+    {
+      "course": "IS873",
+      "prereq": "IS714"
+    },
+    {
+      "course": "IS924",
+      "prereq": "IS823"
+    },
+    {
+      "course": "IS953",
+      "prereq": "IS053"
+    },
+    {
+      "course": "IS953",
+      "prereq": "IS714"
+    },
+    {
+      "course": "IS962",
+      "prereq": "IS873"
+    },
+    {
+      "course": "IS923",
+      "prereq": "IS823"
+    },
+    {
+      "course": "IS023",
+      "prereq": "IS953"
+    },
+    {
+      "course": "IS073",
+      "prereq": "IS893"
+    },
+    {
+      "course": "IS042",
+      "prereq": "IS842"
     }
   ],
   "co_requisites": [
     {
-      "course": "SIS011",
-      "co_req": "SIS012"
+      "course": "CB234",
+      "co_req": "CB2A3"
     },
     {
-      "course": "SIS012",
-      "co_req": "SIS011"
+      "course": "CB334",
+      "co_req": "CB3A4"
     },
     {
-      "course": "SIS016",
-      "co_req": "SIS017"
+      "course": "CB342",
+      "co_req": "CB334"
     },
     {
-      "course": "SIS017",
-      "co_req": "SIS016"
+      "course": "CB442",
+      "co_req": "CB434"
     },
     {
-      "course": "SIS022",
-      "co_req": "SIS023"
-    },
-    {
-      "course": "SIS023",
-      "co_req": "SIS022"
-    },
-    {
-      "course": "SIS028",
-      "co_req": "SIS029"
-    },
-    {
-      "course": "SIS029",
-      "co_req": "SIS028"
-    },
-    {
-      "course": "SIS034",
-      "co_req": "SIS045"
-    },
-    {
-      "course": "SIS045",
-      "co_req": "SIS034"
-    },
-    {
-      "course": "SIS046",
-      "co_req": "SIS052"
-    },
-    {
-      "course": "SIS052",
-      "co_req": "SIS046"
-    },
-    {
-      "course": "SIS050",
-      "co_req": "SIS051"
-    },
-    {
-      "course": "SIS051",
-      "co_req": "SIS050"
+      "course": "IS773",
+      "co_req": "IS634"
     }
   ]
 }

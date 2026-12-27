@@ -17,6 +17,9 @@ Módulos principales:
     - editor: Edición interactiva de cursos y dependencias en caliente.
     - uploader: Carga dinámica de archivos curriculares (Drag & Drop).
     - tracker: Seguimiento de progreso y soporte avanzado de electivas.
+    - validation: Validación de currículos cargados.
+    - critical_path: Ruta crítica, holgura y simulación de reprobación.
+    - optimizer: Plan óptimo por programación entera (PuLP).
 """
 
 from .models import Course
@@ -32,6 +35,9 @@ from .io import (
 from .editor import render_course_editor
 from .uploader import render_file_uploader
 from .utils import course_label, course_select_options
+from .validation import validate_curriculum
+from .critical_path import critical_path, simulate_failure
+from .optimizer import compare_plans, optimal_study_plan
 from .tracker import (
     ProgressTracker,
     ElectiveManager,
@@ -57,4 +63,9 @@ __all__ = [
     "ElectiveManager",
     "ElectiveGroup",
     "StudentRecord",
+    "validate_curriculum",
+    "critical_path",
+    "simulate_failure",
+    "compare_plans",
+    "optimal_study_plan",
 ]

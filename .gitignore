@@ -10,8 +10,8 @@ __pycache__/
 .python_packages/
 lib/
 
-# Streamlit cache and runtime data
-.streamlit/
+# Streamlit secrets (config.toml is versioned)
+.streamlit/secrets.toml
 *.log
 
 # Editor and OS files

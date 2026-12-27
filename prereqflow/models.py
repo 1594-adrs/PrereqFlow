@@ -5,7 +5,34 @@ asignatura universitaria con todos sus atributos académicos.
 """
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Set
+from typing import Dict, List, Optional, Set, Union
+
+_PARITY_OFFERINGS = {"odd": [1], "even": [2]}
+
+
+def parse_semester_offered(value: Union[str, List[int], None]) -> Optional[List[int]]:
+    """Normaliza la oferta de un curso a la lista interna de semestres.
+
+    Acepta ``'odd'`` (impar), ``'even'`` (par), ``None`` (ambos) o una
+    lista de semestres; las listas contenidas en {1, 2} se interpretan
+    como paridad.
+
+    Raises:
+        ValueError: Si el valor no es una oferta reconocida.
+    """
+    if value is None:
+        return None
+    if isinstance(value, str):
+        key = value.strip().lower()
+        if key not in _PARITY_OFFERINGS:
+            raise ValueError(
+                f"semester_offered inválido: {value!r} (use 'odd', 'even' o null)"
+            )
+        return list(_PARITY_OFFERINGS[key])
+    semesters = [int(semester) for semester in value]
+    if not semesters or any(semester <= 0 for semester in semesters):
+        raise ValueError(f"semester_offered inválido: {value!r}")
+    return semesters
 
 
 @dataclass
@@ -29,8 +56,9 @@ class Course:
             simultáneamente.
         weight: Peso relativo del curso para planificación (1.0 por defecto).
         difficulty: Nivel de dificultad estimado (1.0 por defecto).
-        semester_offered: Lista de semestres en que se ofrece el curso
-            (None = todos los semestres).
+        semester_offered: Semestres en que se ofrece el curso. Acepta
+            'odd', 'even' o una lista; se normaliza a lista ([1] impar,
+            [2] par). None = todos los semestres.
         metadata: Diccionario para metadatos adicionales extensibles.
     """
     code: str
@@ -46,6 +74,9 @@ class Course:
     difficulty: float = 1.0
     semester_offered: Optional[List[int]] = None
     metadata: Dict[str, object] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        self.semester_offered = parse_semester_offered(self.semester_offered)
 
     def to_dict(self) -> Dict[str, object]:
         """Convierte el curso a un diccionario serializable a JSON.
@@ -117,6 +148,6 @@ class Course:
             min_completed_credits=(int(data.get("min_completed_credits")) if data.get("min_completed_credits") is not None else None),
             weight=float(data.get("weight", 1.0)),
             difficulty=float(data.get("difficulty", 1.0)),
-            semester_offered=list(data.get("semester_offered")) if data.get("semester_offered") is not None else None,
+            semester_offered=data.get("semester_offered"),
             metadata=dict(data.get("metadata", {})),
         )

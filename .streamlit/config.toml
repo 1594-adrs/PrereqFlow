@@ -1,0 +1,32 @@
+[server]
+headless = true
+runOnSave = false
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"
+
+[theme]
+font = "Atkinson Hyperlegible Next:https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap, sans-serif"
+headingFontSizes = ["2.25rem", "1.625rem", "1.25rem", "1rem", "0.875rem", "0.75rem"]
+headingFontWeights = [700, 700, 700, 700, 700, 700]
+baseRadius = "0.375rem"
+showSidebarBorder = true
+
+[theme.light]
+primaryColor = "#126782"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#eef5f8"
+textColor = "#023047"
+linkColor = "#126782"
+borderColor = "#c9dbe3"
+
+[theme.dark]
+primaryColor = "#1b7d99"
+backgroundColor = "#0e1a22"
+secondaryBackgroundColor = "#172832"
+textColor = "#e6eef2"
+linkColor = "#8ecae6"
+borderColor = "#2b4250"

@@ -14,6 +14,7 @@ import streamlit as st
 
 from .graph import PrereqGraph
 from .io import load_graph_from_json
+from .validation import validate_curriculum
 
 
 def render_file_uploader() -> Optional[PrereqGraph]:
@@ -57,7 +58,6 @@ def render_file_uploader() -> Optional[PrereqGraph]:
             if graph is None:
                 return None
 
-            cycle_detected = graph.detect_cycle()
             num_courses = len(graph.courses)
             num_prereqs = sum(len(v) for v in graph.prerequisites.values())
             num_co = sum(len(v) for v in graph.co_requisites.values()) // 2
@@ -68,14 +68,7 @@ def render_file_uploader() -> Optional[PrereqGraph]:
                 f"{num_co} pares de corequisitos."
             )
 
-            if cycle_detected:
-                st.warning(
-                    "⚠️ El grafo cargado contiene **ciclos**. "
-                    "No se podrá generar un plan de estudios hasta "
-                    "que se resuelvan."
-                )
-            else:
-                st.info("✅ El grafo es acíclico. La planificación está disponible.")
+            st.info("✅ El grafo es acíclico. La planificación está disponible.")
 
             with st.expander("Vista previa de cursos cargados"):
                 for code, course in sorted(graph.courses.items()):
@@ -113,12 +106,19 @@ def _process_json_upload(content: bytes, filename: str) -> Optional[PrereqGraph]
         PrereqGraph construido desde el JSON.
 
     Raises:
-        ValueError: Si falta la clave 'courses' en el JSON.
+        ValueError: Si falta la clave 'courses' en el JSON o si
+            ``validate_curriculum`` encuentra errores (uno por línea).
     """
     data = json.loads(content.decode("utf-8"))
     if "courses" not in data:
         raise ValueError(
             "El archivo JSON no contiene la clave 'courses'. "
             "Asegúrese de usar el formato exportado por PrereqFlow."
+        )
+    errors = validate_curriculum(data)
+    if errors:
+        raise ValueError(
+            f"el currículo tiene {len(errors)} error(es):\n"
+            + "\n".join(f"- {error}" for error in errors)
         )
     return PrereqGraph.from_dict(data)

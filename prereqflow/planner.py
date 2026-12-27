@@ -254,7 +254,9 @@ class SemesterPlanner:
                 completed_set, current_semester, completed_credits
             )
             if not available:
-                break
+                plan.append([])
+                current_semester += 1
+                continue
             semester_courses: List[Course] = []
             semester_credits = 0
             selected_codes: Set[str] = set()
@@ -315,7 +317,8 @@ def generate_study_plan(
         graph: Grafo de prerrequisitos del programa.
         max_credits: Créditos máximos por semestre (default: 18).
         max_semesters: Máximo de semestres (default: 12).
-        plan_type: Estrategia: 'balanced', 'fast', 'low_risk'.
+        plan_type: Estrategia: 'balanced', 'fast', 'low_risk' u 'optimal'
+            (programación entera; ver ``optimizer.optimal_study_plan``).
         completed: Cursos ya aprobados.
 
     Returns:
@@ -325,6 +328,10 @@ def generate_study_plan(
     Raises:
         ValueError: Si el grafo tiene ciclos o no es posible planificar.
     """
+    if plan_type == "optimal":
+        from .optimizer import optimal_study_plan  # optimizer imports this module
+
+        return optimal_study_plan(graph, max_credits, max_semesters, completed).semesters
     planner = SemesterPlanner(
         graph,
         max_credits=max_credits,
