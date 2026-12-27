@@ -1,7 +1,7 @@
 """Modelo de datos del dominio académico.
 
-Define la clase Course como dataclass inmutable que representa una
-asignatura universitaria con todos sus atributos académicos.
+Define Course, una asignatura con sus atributos académicos, y
+ElectiveRule, cuántas materias se eligen de un grupo de electivas.
 """
 
 from dataclasses import dataclass, field
@@ -35,6 +35,18 @@ def parse_semester_offered(value: Union[str, List[int], None]) -> Optional[List[
     return semesters
 
 
+@dataclass(frozen=True)
+class ElectiveRule:
+    """Cuántas materias se eligen de un grupo de electivas.
+
+    Attributes:
+        required: Número de materias que hay que aprobar del grupo.
+        assumed: True si el número es un supuesto y no un dato oficial.
+    """
+    required: int
+    assumed: bool = False
+
+
 @dataclass
 class Course:
     """Representa una asignatura universitaria dentro del plan de estudios.
@@ -53,8 +65,8 @@ class Course:
         min_completed_credits: Mínimo de créditos aprobados requeridos.
         required: True si es obligatoria, False si es electiva.
         co_requisites: Conjunto de códigos de cursos que deben tomarse
-            simultáneamente.
-        weight: Peso relativo del curso para planificación (1.0 por defecto).
+            simultáneamente. Al agregar el curso a un PrereqGraph pasa a
+            ser el mismo conjunto que guarda el grafo.
         difficulty: Nivel de dificultad estimado (1.0 por defecto).
         semester_offered: Semestres en que se ofrece el curso. Acepta
             'odd', 'even' o una lista; se normaliza a lista ([1] impar,
@@ -70,7 +82,6 @@ class Course:
     min_completed_credits: Optional[int] = None
     required: bool = True
     co_requisites: Set[str] = field(default_factory=set)
-    weight: float = 1.0
     difficulty: float = 1.0
     semester_offered: Optional[List[int]] = None
     metadata: Dict[str, object] = field(default_factory=dict)
@@ -95,7 +106,6 @@ class Course:
             "required": self.required,
             "co_requisites": sorted(self.co_requisites),
             "min_completed_credits": self.min_completed_credits,
-            "weight": self.weight,
             "difficulty": self.difficulty,
             "semester_offered": self.semester_offered,
             "metadata": self.metadata,
@@ -142,11 +152,10 @@ class Course:
             credits=int(data.get("credits", 3)),
             semester=data.get("semester"),
             area=data.get("area"),
-            elective_group=data.get("elective_group"),
+            elective_group=(data.get("elective_group") or "").strip() or None,
             required=bool(data.get("required", True)),
             co_requisites=set(data.get("co_requisites", [])),
             min_completed_credits=(int(data.get("min_completed_credits")) if data.get("min_completed_credits") is not None else None),
-            weight=float(data.get("weight", 1.0)),
             difficulty=float(data.get("difficulty", 1.0)),
             semester_offered=data.get("semester_offered"),
             metadata=dict(data.get("metadata", {})),

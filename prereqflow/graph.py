@@ -2,14 +2,15 @@
 
 Implementa la clase PrereqGraph que modela un plan de estudios como un
 grafo dirigido acíclico (DAG). Proporciona operaciones fundamentales:
-inserción/eliminación de nodos y aristas, detección de ciclos mediante
-DFS, ordenamiento topológico, cierre transitivo de prerrequisitos,
+inserción/eliminación de nodos y aristas, detección de ciclos,
+ordenamiento topológico, cierre transitivo de prerrequisitos,
 cálculo de profundidad de dependencias y consulta de cursos elegibles.
 """
 
-from typing import Dict, List, Optional, Set
+from graphlib import CycleError, TopologicalSorter
+from typing import Dict, List, Optional, Set, Tuple
 
-from .models import Course
+from .models import Course, ElectiveRule
 
 
 class PrereqGraph:
@@ -30,6 +31,11 @@ class PrereqGraph:
             que dependen directament de él.
         co_requisites: Mapeo de código de curso al conjunto de sus
             corequisitos (relación simétrica).
+        assumed_prerequisites: Pares (curso, prerrequisito) que son un
+            supuesto y no un requisito oficial.
+        elective_groups: Mapeo de nombre de grupo de electivas a su regla.
+        program: Nombre del programa académico.
+        credit_cap: Tope de créditos por semestre del programa, si se conoce.
         source: Metadatos de procedencia del currículo (clave JSON
             'source'); se conservan al guardar.
     """
@@ -39,6 +45,10 @@ class PrereqGraph:
         self.prerequisites: Dict[str, Set[str]] = {}
         self.dependents: Dict[str, Set[str]] = {}
         self.co_requisites: Dict[str, Set[str]] = {}
+        self.assumed_prerequisites: Set[Tuple[str, str]] = set()
+        self.elective_groups: Dict[str, ElectiveRule] = {}
+        self.program: str = ""
+        self.credit_cap: Optional[int] = None
         self.source: Dict[str, object] = {}
 
     def add_course(self, course: Course) -> None:
@@ -64,16 +74,18 @@ class PrereqGraph:
         self.courses[code] = course
         self.prerequisites.setdefault(code, set())
         self.dependents.setdefault(code, set())
-        self.co_requisites.setdefault(code, set())
-        for co_req in course.co_requisites:
-            self.co_requisites.setdefault(co_req.strip().upper(), set()).add(code)
+        declared = {co_req.strip().upper() for co_req in course.co_requisites} - {code}
+        for co_req in declared:
+            self.co_requisites.setdefault(co_req, set()).add(code)
+        partners = self.co_requisites.setdefault(code, set())
         # Links only to known courses so a dangling code never makes this course unplannable.
-        for partner in list(self.co_requisites[code]) + [c.strip().upper() for c in course.co_requisites]:
-            if partner in self.courses and partner != code:
-                self.co_requisites[code].add(partner)
-                self.co_requisites[partner].add(code)
+        partners.update(co_req for co_req in declared if co_req in self.courses)
+        for partner in partners:
+            self.co_requisites[partner].add(code)
+        # Shared on purpose: the course and the graph can never disagree.
+        course.co_requisites = partners
 
-    def add_prerequisite(self, course_code: str, prereq_code: str) -> None:
+    def add_prerequisite(self, course_code: str, prereq_code: str, assumed: bool = False) -> None:
         """Agrega una relación de prerrequisito entre dos cursos.
 
         Establece que prereq_code debe cursarse antes que course_code.
@@ -81,6 +93,7 @@ class PrereqGraph:
         Args:
             course_code: Código del curso que requiere el prerrequisito.
             prereq_code: Código del curso que actúa como prerrequisito.
+            assumed: True si la relación es un supuesto, no un dato oficial.
 
         Raises:
             ValueError: Si ambos códigos son iguales (autoprerrequisito).
@@ -96,6 +109,10 @@ class PrereqGraph:
             raise KeyError("Both course and prerequisite must exist in the graph")
         self.prerequisites.setdefault(course_code, set()).add(prereq_code)
         self.dependents.setdefault(prereq_code, set()).add(course_code)
+        if assumed:
+            self.assumed_prerequisites.add((course_code, prereq_code))
+        else:
+            self.assumed_prerequisites.discard((course_code, prereq_code))
 
     def add_co_requisite(self, course_code: str, co_req_code: str) -> None:
         """Agrega una relación de corequisito simétrica entre dos cursos.
@@ -139,8 +156,11 @@ class PrereqGraph:
             self.dependents.get(prereq, set()).discard(course_code)
         for dependent in self.dependents.get(course_code, set()):
             self.prerequisites.get(dependent, set()).discard(course_code)
-        for co_req in self.co_requisites.get(course_code, set()):
-            self.co_requisites.get(co_req, set()).discard(course_code)
+        for partners in self.co_requisites.values():
+            partners.discard(course_code)
+        self.assumed_prerequisites = {
+            pair for pair in self.assumed_prerequisites if course_code not in pair
+        }
         self.prerequisites.pop(course_code, None)
         self.dependents.pop(course_code, None)
         self.co_requisites.pop(course_code, None)
@@ -159,6 +179,7 @@ class PrereqGraph:
         prereq_code = prereq_code.strip().upper()
         self.prerequisites.get(course_code, set()).discard(prereq_code)
         self.dependents.get(prereq_code, set()).discard(course_code)
+        self.assumed_prerequisites.discard((course_code, prereq_code))
 
     def remove_co_requisite(self, course_code: str, co_req_code: str) -> None:
         """Elimina una relación de corequisito (en ambos sentidos).
@@ -228,14 +249,11 @@ class PrereqGraph:
         Complejidad: O(V + E) en el peor caso.
         """
         closure: Set[str] = set()
-
-        def visit(node: str) -> None:
-            for prereq in self.get_prerequisites(node):
-                if prereq not in closure:
-                    closure.add(prereq)
-                    visit(prereq)
-
-        visit(course_code.strip().upper())
+        pending = [course_code.strip().upper()]
+        while pending:
+            new = self.get_prerequisites(pending.pop()) - closure
+            closure |= new
+            pending.extend(new)
         return closure
 
     def course_dependency_depth(self, course_code: str) -> int:
@@ -251,12 +269,20 @@ class PrereqGraph:
         Returns:
             Profundidad máxima de dependencias.
 
+        Raises:
+            ValueError: Si el curso depende de un ciclo.
+
         Complejidad: O(V + E) en el peor caso.
         """
         course_code = course_code.strip().upper()
-        if not self.get_prerequisites(course_code):
-            return 0
-        return 1 + max(self.course_dependency_depth(prereq) for prereq in self.get_prerequisites(course_code))
+        prerequisites = {
+            code: self.get_prerequisites(code)
+            for code in self.get_prerequisite_closure(course_code) | {course_code}
+        }
+        depth: Dict[str, int] = {}
+        for code in TopologicalSorter(prerequisites).static_order():
+            depth[code] = max((depth[prereq] + 1 for prereq in prerequisites[code]), default=0)
+        return depth[course_code]
 
     def completed_credits(self, completed: Set[str]) -> int:
         """Calcula el total de créditos de un conjunto de cursos completados.
@@ -276,37 +302,21 @@ class PrereqGraph:
         )
 
     def detect_cycle(self) -> bool:
-        """Detecta si el grafo contiene algún ciclo (DFS con pila).
-
-        Utiliza una variante del algoritmo DFS con seguimiento de la
-        pila de recursión actual para detectar back edges, que indican
-        la presencia de ciclos.
+        """Detecta si el grafo contiene algún ciclo.
 
         Returns:
             True si se detecta al menos un ciclo en el grafo.
 
         Complejidad: O(V + E).
         """
-        visited: Set[str] = set()
-        stack: Set[str] = set()
-
-        def visit(node: str) -> bool:
-            if node in stack:
-                return True
-            if node in visited:
-                return False
-            visited.add(node)
-            stack.add(node)
-            for prereq in self.prerequisites.get(node, set()):
-                if visit(prereq):
-                    return True
-            stack.remove(node)
-            return False
-
-        return any(visit(node) for node in self.courses)
+        try:
+            TopologicalSorter(self.prerequisites).prepare()
+        except CycleError:
+            return True
+        return False
 
     def topological_sort(self) -> List[Course]:
-        """Genera un ordenamiento topológico del grafo mediante DFS.
+        """Genera un ordenamiento topológico determinista del grafo.
 
         Produce una ordenación lineal de los cursos tal que todos los
         prerrequisitos aparecen antes que los cursos que los requieren.
@@ -318,25 +328,12 @@ class PrereqGraph:
         Raises:
             ValueError: Si el grafo contiene ciclos.
 
-        Complejidad: O(V + E).
+        Complejidad: O(V log V + E log E) por el orden alfabético.
         """
         if self.detect_cycle():
             raise ValueError("The course graph contains a cycle and cannot be sorted")
-        visited: Set[str] = set()
-        ordered: List[Course] = []
-
-        def visit(node: str) -> None:
-            if node in visited:
-                return
-            visited.add(node)
-            for prereq in sorted(self.prerequisites.get(node, set())):
-                visit(prereq)
-            ordered.append(self.courses[node])
-
-        for node in sorted(self.courses):
-            visit(node)
-
-        return ordered
+        prerequisites = {code: sorted(self.prerequisites[code]) for code in sorted(self.courses)}
+        return [self.courses[code] for code in TopologicalSorter(prerequisites).static_order()]
 
     def eligible_courses(
         self,
@@ -351,7 +348,8 @@ class PrereqGraph:
         - Todos sus prerrequisitos están completados.
         - Si tiene requisito de créditos mínimos, estos están satisfechos.
         - Si se especifica un semestre, el curso se ofrece en él.
-        - Sus corequisitos también son elegibles (o ya están completados).
+        - Sus corequisitos, directos o encadenados, también son elegibles
+          (o ya están completados).
 
         Args:
             completed: Conjunto de códigos de cursos ya aprobados.
@@ -362,70 +360,62 @@ class PrereqGraph:
         Returns:
             Lista de cursos elegibles ordenados por código.
 
-        Complejidad: O(V * (V + E)) en el peor caso.
+        Complejidad: O(V log V + E).
         """
         completed = {code.strip().upper() for code in (completed or set())}
         if completed_credits is None:
             completed_credits = self.completed_credits(completed)
-        eligible: List[Course] = []
-        for code, course in self.courses.items():
-            if code in completed:
-                continue
-            prereqs = self.get_prerequisites(code)
-            if not prereqs.issubset(completed):
-                continue
-            if course.min_completed_credits is not None and completed_credits < course.min_completed_credits:
-                continue
-            if semester is not None and not course.is_offered_in_semester(semester):
-                continue
-            missing_co_reqs = [
-                co_req
-                for co_req in self.get_co_requisites(code)
-                if co_req not in completed
-            ]
-            can_take = True
-            for co_req_code in missing_co_reqs:
-                co_req_course = self.courses.get(co_req_code)
-                if co_req_course is None:
-                    can_take = False
-                    break
-                co_prereqs = self.get_prerequisites(co_req_code)
-                if not co_prereqs.issubset(completed):
-                    can_take = False
-                    break
-                if semester is not None and not co_req_course.is_offered_in_semester(semester):
-                    can_take = False
-                    break
-                if co_req_course.min_completed_credits is not None and completed_credits < co_req_course.min_completed_credits:
-                    can_take = False
-                    break
-            if not can_take:
-                continue
-            eligible.append(course)
-        return sorted(eligible, key=lambda c: c.code)
+        blocked = {
+            code
+            for code, course in self.courses.items()
+            if code not in completed
+            and (
+                not self.prerequisites[code] <= completed
+                or completed_credits < (course.min_completed_credits or 0)
+                or (semester is not None and not course.is_offered_in_semester(semester))
+            )
+        }
+        pending = list(blocked)
+        while pending:
+            new = self.co_requisites[pending.pop()] - completed - blocked
+            blocked |= new
+            pending.extend(new)
+        return [self.courses[code] for code in sorted(self.courses.keys() - completed - blocked)]
 
     def to_dict(self) -> Dict[str, object]:
         """Convierte el grafo completo a un diccionario serializable.
 
-        Returns:
-            Diccionario con listas de cursos, aristas de prerrequisito
-            y aristas de corequisito.
+        La salida es estable: no depende del orden interno de los
+        conjuntos y cada par de corequisitos aparece una sola vez.
 
-        Complejidad: O(V + E).
+        Returns:
+            Diccionario con los datos del programa, las reglas de
+            electivas, los cursos y las aristas de prerrequisito y
+            corequisito.
+
+        Complejidad: O(V + E log E).
         """
         data: Dict[str, object] = {"source": self.source} if self.source else {}
         return {
             **data,
+            "program": self.program,
+            "credit_cap": self.credit_cap,
+            "elective_groups": [
+                {"name": name, "required": rule.required, "assumed": rule.assumed}
+                for name, rule in self.elective_groups.items()
+            ],
             "courses": [course.to_dict() for course in self.courses.values()],
             "prerequisites": [
                 {"course": course, "prereq": prereq}
-                for course, prereqs in self.prerequisites.items()
-                for prereq in prereqs
+                | ({"assumed": True} if (course, prereq) in self.assumed_prerequisites else {})
+                for course in self.courses
+                for prereq in sorted(self.prerequisites[course])
             ],
             "co_requisites": [
                 {"course": course, "co_req": co_req}
-                for course, co_reqs in self.co_requisites.items()
-                for co_req in co_reqs
+                for course in self.courses
+                for co_req in sorted(self.co_requisites[course])
+                if course < co_req
             ],
         }
 
@@ -434,8 +424,8 @@ class PrereqGraph:
         """Construye un PrereqGraph desde un diccionario.
 
         Args:
-            data: Diccionario con las claves 'courses', 'prerequisites'
-                y 'co_requisites' en el formato generado por to_dict().
+            data: Diccionario en el formato generado por to_dict(). Si
+                falta 'program' se usa 'source.program'.
 
         Returns:
             Nueva instancia de PrereqGraph poblada con los datos.
@@ -444,11 +434,19 @@ class PrereqGraph:
         """
         graph = PrereqGraph()
         graph.source = dict(data.get("source") or {})
+        graph.program = str(data.get("program") or graph.source.get("program") or "")
+        graph.credit_cap = data.get("credit_cap")
+        graph.elective_groups = {
+            rule["name"].strip(): ElectiveRule(rule["required"], rule.get("assumed", False))
+            for rule in data.get("elective_groups", [])
+        }
         for entry in data.get("courses", []):
             course = Course.from_dict(entry)
             graph.add_course(course)
         for edge in data.get("prerequisites", []):
-            graph.add_prerequisite(str(edge["course"]), str(edge["prereq"]))
+            graph.add_prerequisite(
+                str(edge["course"]), str(edge["prereq"]), assumed=edge.get("assumed", False)
+            )
         for edge in data.get("co_requisites", []):
             graph.add_co_requisite(str(edge["course"]), str(edge["co_req"]))
         return graph

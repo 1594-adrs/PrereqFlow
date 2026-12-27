@@ -23,3 +23,10 @@ class TestSemesterOffered(unittest.TestCase):
     def test_invalid_value_rejected(self):
         with self.assertRaises(ValueError):
             Course(code="A", name="A", semester_offered="impar")
+
+
+class TestCourseSerialization(unittest.TestCase):
+    def test_round_trip_and_blank_group(self):
+        course = Course(code="A", name="Álgebra", credits=4, co_requisites={"C", "B"}, elective_group="G")
+        self.assertEqual(Course.from_dict(course.to_dict()), course)
+        self.assertIsNone(Course.from_dict({"code": "A", "name": "A", "elective_group": "  "}).elective_group)

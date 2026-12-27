@@ -1,4 +1,10 @@
 {
+  "source": {
+    "notes": [
+      "Plan ilustrativo, sin fuente oficial: no lo uses para decidir tu matrícula."
+    ]
+  },
+  "program": "Contaduría Pública",
   "courses": [
     {
       "code": "CON101",
@@ -10,7 +16,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -25,7 +30,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -40,7 +44,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -55,7 +58,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -70,7 +72,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -85,7 +86,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -100,7 +100,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -115,7 +114,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -130,7 +128,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -145,7 +142,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -160,7 +156,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -175,7 +170,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -190,7 +184,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -205,7 +198,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -220,7 +212,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -235,7 +226,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -250,7 +240,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -265,7 +254,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -280,7 +268,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -295,7 +282,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -310,7 +296,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -325,7 +310,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -340,7 +324,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -355,7 +338,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -370,7 +352,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -385,7 +366,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -400,7 +380,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -415,7 +394,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -430,7 +408,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -445,7 +422,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -460,7 +436,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -475,7 +450,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -490,7 +464,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -505,7 +478,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -520,7 +492,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -535,7 +506,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -550,7 +520,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -565,7 +534,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -580,7 +548,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -595,7 +562,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -610,7 +576,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}
@@ -625,7 +590,6 @@
       "required": true,
       "co_requisites": [],
       "min_completed_credits": null,
-      "weight": 1.0,
       "difficulty": 1.0,
       "semester_offered": null,
       "metadata": {}

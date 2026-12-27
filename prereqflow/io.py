@@ -6,26 +6,33 @@ de estudio completos con todas sus relaciones.
 """
 
 import json
+import os
 from pathlib import Path
+from uuid import uuid4
 
 from .graph import PrereqGraph
 
 
 def save_graph_to_json(graph: PrereqGraph, path: str) -> None:
-    """Guarda el grafo completo en un archivo JSON.
+    """Guarda el grafo completo en un archivo JSON, de forma atómica.
 
-    Serializa cursos, prerrequisitos y corequisitos en formato JSON
-    con indentación para legibilidad.
+    Escribe un archivo temporal en la misma carpeta y luego reemplaza el
+    destino: si algo falla, el archivo anterior queda intacto.
 
     Args:
         graph: Grafo de prerrequisitos a guardar.
         path: Ruta del archivo JSON de salida.
 
-    Complejidad: O(V + E).
+    Complejidad: O(V + E log E).
     """
-    data = graph.to_dict()
-    with open(path, "w", encoding="utf-8") as handle:
-        json.dump(data, handle, indent=2)
+    text = json.dumps(graph.to_dict(), indent=2, ensure_ascii=False)
+    target = Path(path)
+    temporary = target.with_name(f".{target.name}.{uuid4().hex}.tmp")
+    try:
+        temporary.write_text(text, encoding="utf-8")
+        os.replace(temporary, target)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def load_graph_from_json(path: str) -> PrereqGraph:

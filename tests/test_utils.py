@@ -1,7 +1,7 @@
 import unittest
 
 from prereqflow.graph import PrereqGraph
-from prereqflow.models import Course
+from prereqflow.models import Course, ElectiveRule
 from prereqflow.utils import required_only
 
 
@@ -14,7 +14,10 @@ class TestRequiredOnly(unittest.TestCase):
         graph.add_prerequisite("B", "A")
         graph.add_prerequisite("E", "B")
         graph.add_co_requisite("A", "E")
+        graph.elective_groups["G"] = ElectiveRule(required=1)
         copy = required_only(graph)
+        self.assertEqual(copy.elective_groups, {})
+        self.assertIn("G", graph.elective_groups)
         self.assertEqual(set(copy.courses), {"A", "B"})
         self.assertEqual(copy.get_dependents("B"), set())
         self.assertEqual(copy.get_co_requisites("A"), set())

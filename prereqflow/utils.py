@@ -60,4 +60,5 @@ def required_only(graph: PrereqGraph) -> PrereqGraph:
     for course in list(copy.courses.values()):
         if not course.required:
             copy.remove_course(course.code)
+    copy.elective_groups.clear()
     return copy

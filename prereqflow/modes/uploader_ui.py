@@ -54,7 +54,7 @@ def render_uploader_mode() -> None:
             "- `credits` — Número de créditos\n\n"
             "**Campos opcionales:** `semester`, `area`, `required`, "
             "`elective_group`, `semester_offered`, `min_completed_credits`, "
-            "`difficulty`, `weight`, `metadata`."
+            "`difficulty`, `metadata`."
         )
 
     uploaded_graph = render_file_uploader()
