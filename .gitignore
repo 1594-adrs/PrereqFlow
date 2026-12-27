@@ -7,7 +7,6 @@ __pycache__/
 
 # Virtual environments
 .venv/
-.python_packages/
 lib/
 
 # Streamlit secrets (config.toml is versioned)
@@ -24,6 +23,3 @@ Thumbs.db
 *.dist-info/
 build/
 dist/
-
-# Local PDF and temporary data files
-ingenieria-sistemas.pdf

@@ -138,7 +138,7 @@ prereqflow/
   modes/                 one Streamlit screen per mode
 data/utp_sistemas.json   UTP curriculum with sources
 examples/                other curricula in JSON
-docs/                    architecture notes and screenshots
+docs/                    screenshots
 tests/                   pytest suite
 ```
 

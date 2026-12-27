@@ -1,11 +1,10 @@
-import csv
 import json
 import tempfile
 import unittest
 from pathlib import Path
 
 from prereqflow.graph import PrereqGraph
-from prereqflow.io import load_graph_from_csv, load_graph_from_json, save_graph_to_csv, save_graph_to_json
+from prereqflow.io import load_graph_from_json, save_graph_to_json
 from prereqflow.models import Course
 from prereqflow.validation import validate_curriculum
 
@@ -27,35 +26,6 @@ class TestIO(unittest.TestCase):
             self.assertIn("CS102", loaded.courses)
             self.assertEqual(loaded.get_prerequisites("CS102"), {"CS101"})
             self.assertEqual(loaded.courses["CS102"].area, "Matemáticas")
-
-    def test_load_graph_from_csv(self):
-        with tempfile.TemporaryDirectory() as temp_dir:
-            tmp_path = Path(temp_dir)
-            csv_path = tmp_path / "graph.csv"
-            with open(csv_path, "w", newline="", encoding="utf-8") as csvfile:
-                writer = csv.writer(csvfile)
-                writer.writerow([
-                    "code",
-                    "name",
-                    "credits",
-                    "semester",
-                    "area",
-                    "semester_offered",
-                    "min_completed_credits",
-                    "co_requisites",
-                    "required",
-                    "prerequisites",
-                ])
-                writer.writerow(["CS101", "Intro", 3, 1, "Matemáticas", "", "", "", 1, ""])
-                writer.writerow(["CS102", "Next", 3, 2, "Computación", "", "", "CS101", 1, "CS101"])
-
-            loaded = load_graph_from_csv(str(csv_path))
-            self.assertIn("CS101", loaded.courses)
-            self.assertIn("CS102", loaded.courses)
-            self.assertEqual(loaded.courses["CS102"].semester, 2)
-            self.assertEqual(loaded.courses["CS102"].area, "Computación")
-            self.assertEqual(loaded.courses["CS102"].co_requisites, {"CS101"})
-            self.assertEqual(loaded.get_prerequisites("CS102"), {"CS101"})
 
     def test_load_utp_curriculum_json(self):
         path = Path(__file__).resolve().parent.parent / "data" / "utp_sistemas.json"

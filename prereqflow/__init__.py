@@ -13,7 +13,7 @@ Módulos principales:
     - graph: Clase PrereqGraph con operaciones sobre grafos dirigidos.
     - planner: Planificador semestral con múltiples estrategias.
     - visualization: Renderizado interactivo mediante PyVis.
-    - io: Persistencia en formatos JSON y CSV.
+    - io: Persistencia en formato JSON.
     - editor: Edición interactiva de cursos y dependencias en caliente.
     - uploader: Carga dinámica de archivos curriculares (Drag & Drop).
     - tracker: Seguimiento de progreso y soporte avanzado de electivas.
@@ -29,8 +29,6 @@ from .visualization import render_graph
 from .io import (
     load_graph_from_json,
     save_graph_to_json,
-    load_graph_from_csv,
-    save_graph_to_csv,
 )
 from .editor import render_course_editor
 from .uploader import render_file_uploader
@@ -53,8 +51,6 @@ __all__ = [
     "render_graph",
     "load_graph_from_json",
     "save_graph_to_json",
-    "load_graph_from_csv",
-    "save_graph_to_csv",
     "render_course_editor",
     "render_file_uploader",
     "course_label",

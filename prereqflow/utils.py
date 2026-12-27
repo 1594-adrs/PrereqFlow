@@ -26,18 +26,6 @@ def course_label(code: str, graph: PrereqGraph) -> str:
     return f"{course.code} — {course.name}"
 
 
-def sorted_course_labels(graph: PrereqGraph) -> List[str]:
-    """Retorna todos los códigos de cursos ordenados alfabéticamente.
-
-    Args:
-        graph: Grafo con los cursos.
-
-    Returns:
-        Lista de códigos ordenados.
-    """
-    return sorted(graph.courses.keys())
-
-
 def course_select_options(graph: PrereqGraph) -> Dict[str, str]:
     """Genera un mapeo código → etiqueta para usar en ``st.selectbox``.
 

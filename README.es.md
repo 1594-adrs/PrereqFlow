@@ -106,4 +106,3 @@ La aplicación se abre en `http://localhost:8501` y siempre carga `data/utp_sist
 Proyecto distribuido bajo la **licencia MIT**.
 
 **Autor:** Andrés David Rincón Salazar
-**Universidad Tecnológica de Pereira, 2026**

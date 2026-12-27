@@ -106,42 +106,6 @@ class SemesterPlanner:
         visit(course_code)
         return closure
 
-    def _is_co_requisite_eligible(
-        self,
-        course: Course,
-        completed: Set[str],
-        semester: int,
-        completed_credits: int,
-        additional_completed: Optional[Set[str]] = None,
-    ) -> bool:
-        """Verifica si un corequisito específico es elegible.
-
-        Evalúa si un curso que es corequisito de otro puede ser tomado
-        en el semestre dado, considerando completados adicionales.
-
-        Args:
-            course: Curso corequisito a evaluar.
-            completed: Conjunto de cursos completados.
-            semester: Semestre objetivo.
-            completed_credits: Créditos totales completados.
-            additional_completed: Cursos adicionales que se consideran
-                completados para esta evaluación.
-
-        Returns:
-            True si el curso corequisito es elegible.
-        """
-        prereqs = self.graph.get_prerequisites(course.code)
-        effective_completed = set(completed)
-        if additional_completed is not None:
-            effective_completed |= additional_completed
-        if not prereqs.issubset(effective_completed):
-            return False
-        if not course.is_offered_in_semester(semester):
-            return False
-        if course.min_completed_credits is not None and completed_credits < course.min_completed_credits:
-            return False
-        return True
-
     def _is_available(
         self,
         course: Course,

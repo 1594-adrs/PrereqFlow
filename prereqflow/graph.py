@@ -275,30 +275,6 @@ class PrereqGraph:
             if code in self.courses
         )
 
-    def critical_courses(self) -> List[Course]:
-        """Identifica los cursos más críticos del plan de estudios.
-
-        Ordena los cursos por profundidad de dependencias, número de
-        dependientes y dificultad. Los cursos al inicio de la lista
-        son los que más impacto tienen en el plan (más prerrequisitos
-        y más cursos que dependen de ellos).
-
-        Returns:
-            Lista de cursos ordenados por criticidad descendente.
-
-        Complejidad: O(V log V + V * (V + E)) por el ordenamiento
-            y los cálculos de profundidad.
-        """
-        return sorted(
-            self.courses.values(),
-            key=lambda course: (
-                self.course_dependency_depth(course.code),
-                len(self.get_dependents(course.code)),
-                course.difficulty,
-            ),
-            reverse=True,
-        )
-
     def detect_cycle(self) -> bool:
         """Detecta si el grafo contiene algún ciclo (DFS con pila).
 
