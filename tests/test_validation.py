@@ -4,6 +4,7 @@ import unittest
 from prereqflow.state import parse_plan
 from prereqflow.validation import (
     MAX_COURSES,
+    MAX_ERRORS,
     MAX_RELATIONS,
     curriculum_warnings,
     validate_curriculum,
@@ -40,7 +41,7 @@ class TestValidateCurriculum(unittest.TestCase):
                 _course("A", 1),
                 _course("B", 2, area=None, elective_group=None, min_completed_credits=None, semester_offered=None),
                 _course("L", 2, credits=1, semester_offered="even", metadata={"nota": None}),
-                _course("E", 3, required=False, elective_group="G", semester_offered=[1, 2], difficulty=2),
+                _course("E", 3, required=False, elective_group="G", semester_offered=[1, 2]),
             ],
             "prerequisites": [{"course": "B", "prereq": "A", "assumed": True}],
             "co_requisites": _co_reqs("BL"),
@@ -66,8 +67,6 @@ class TestValidateCurriculum(unittest.TestCase):
             ('"semester_offered": "impar"', 'pusiste "impar"'),
             ('"required": null', "«required»"),
             ('"required": "no"', "«required»"),
-            ('"difficulty": NaN', "«difficulty»"),
-            ('"difficulty": -1', "«difficulty»"),
             ('"metadata": null', "«metadata»"),
             ('"co_requisites": null', "«co_requisites»"),
             ('"co_requisites": [null]', "«co_requisites»"),
@@ -118,6 +117,30 @@ class TestValidateCurriculum(unittest.TestCase):
         self.assert_single_error({"courses": [*courses, _course("X")]}, "501 materias", "500")
         courses[2]["co_requisites"] = ["C3"]
         self.assert_single_error({"courses": courses, "prerequisites": edges}, "3001 relaciones", "3000")
+
+    def test_long_texts_are_rejected_without_being_quoted_in_full(self):
+        long_code, long_text = "Z" * 41, "Z" * 201
+        plans = [
+            {"courses": [_course(long_code) | {"name": "A"}]},
+            {"courses": [_course("A") | {"name": long_text}]},
+            {"courses": [_course("A", area=long_text)]},
+            {"courses": [_course("A", elective_group=long_text)]},
+            {"courses": [_course("A", co_requisites=[long_code])]},
+            {"courses": [_course("A")], "prerequisites": _prereqs(("A", long_code))},
+            {"courses": [_course("A")], "co_requisites": _co_reqs((long_code, "A"))},
+            {"courses": [], "elective_groups": [{"name": long_text, "required": 1}]},
+            {"courses": [], "program": long_text},
+        ]
+        for data in plans:
+            with self.subTest(data=data):
+                self.assert_single_error(data, "el máximo es")
+                self.assertLess(len(validate_curriculum(data)[0]), 150)
+
+    def test_error_list_is_capped(self):
+        data = {"courses": [_course("A", co_requisites=[f"X{i}" for i in range(MAX_RELATIONS)])]}
+        errors = validate_curriculum(data)
+        self.assertEqual(len(errors), MAX_ERRORS + 1)
+        self.assertIn(f"{MAX_RELATIONS - MAX_ERRORS} errores más", errors[-1])
 
     def test_unknown_codes_and_self_references(self):
         data = {

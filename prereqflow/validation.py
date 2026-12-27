@@ -6,7 +6,6 @@ que impide planificar; ``curriculum_warnings``, lo que conviene revisar.
 """
 
 import json
-import math
 from graphlib import CycleError, TopologicalSorter
 from itertools import pairwise
 from typing import Dict, List, Set, Tuple
@@ -16,6 +15,9 @@ from .graph import PrereqGraph
 MAX_COURSES = 500
 MAX_RELATIONS = 3000
 MAX_CREDIT_CAP = 40
+MAX_CODE_LENGTH = 40
+MAX_TEXT_LENGTH = 200
+MAX_ERRORS = 50
 
 _WHOLE_FIELDS = (
     ("credits", "los créditos", 1, 12),
@@ -23,6 +25,7 @@ _WHOLE_FIELDS = (
     ("min_completed_credits", "los créditos aprobados que exige", 0, 300),
 )
 _OFFERINGS = ("odd", "even")
+_CODE_FIELDS = ("code", "course", "prereq", "co_req")
 
 
 def _code(value: object) -> str:
@@ -51,6 +54,29 @@ def _items(data: Dict[str, object], key: str, errors: List[str]) -> list:
     return []
 
 
+def _oversized(data: Dict[str, object], groups: List[Tuple[list, Tuple[str, ...]]], declared: list) -> List[str]:
+    """Textos demasiado largos; se revisan antes de citarlos en otros mensajes."""
+    errors: List[str] = []
+    fields = [(data, "program"), *((item, key) for items, keys in groups for item in items for key in keys)]
+    for item, key in fields:
+        value = item.get(key) if isinstance(item, dict) else None
+        limit = MAX_CODE_LENGTH if key in _CODE_FIELDS else MAX_TEXT_LENGTH
+        if isinstance(value, str) and len(value) > limit:
+            errors.append(f"Un texto de «{key}» tiene {len(value)} caracteres y el máximo es {limit}: «{value[:30]}…».")
+    errors.extend(
+        f"Un código de «co_requisites» tiene {len(code)} caracteres y el máximo es {MAX_CODE_LENGTH}: «{code[:30]}…»."
+        for _, items in declared
+        for code in items
+        if isinstance(code, str) and len(code) > MAX_CODE_LENGTH
+    )
+    return errors
+
+
+def _shorten(errors: List[str]) -> List[str]:
+    hidden = len(errors) - MAX_ERRORS
+    return errors if hidden <= 0 else [*errors[:MAX_ERRORS], f"Hay {hidden} errores más. Corrige estos primero."]
+
+
 def _course_errors(code: str, entry: Dict[str, object]) -> List[str]:
     errors: List[str] = []
     name = entry.get("name")
@@ -74,9 +100,6 @@ def _course_errors(code: str, entry: Dict[str, object]) -> List[str]:
         errors.append(
             f"{code}: en «required» escribe true si es obligatoria o false si es electiva; {_got(required)}."
         )
-    difficulty = entry.get("difficulty", 1.0)
-    if type(difficulty) not in (int, float) or not math.isfinite(difficulty) or difficulty < 0:
-        errors.append(f"{code}: la dificultad («difficulty») debe ser un número de 0 en adelante; {_got(difficulty)}.")
     metadata = entry.get("metadata", {})
     if not isinstance(metadata, dict):
         errors.append(f"{code}: «metadata» debe ser un objeto entre llaves {{ }}; {_got(metadata)}. Si no lo usas, bórralo.")
@@ -274,6 +297,18 @@ def validate_curriculum(data: Dict[str, object]) -> List[str]:
     ):
         if amount > limit:
             return [f"El plan tiene {amount} {what} y el máximo es {limit}. Sube un solo programa por archivo."]
+    oversized = _oversized(
+        data,
+        [
+            (entries, ("code", "name", "area", "elective_group")),
+            (prerequisites, ("course", "prereq")),
+            (co_requisites, ("course", "co_req")),
+            (rules, ("name",)),
+        ],
+        declared,
+    )
+    if oversized:
+        return _shorten(oversized)
 
     errors.extend(_program_errors(data))
     codes: Set[str] = set()
@@ -307,7 +342,7 @@ def validate_curriculum(data: Dict[str, object]) -> List[str]:
             else:
                 errors.append(f"{code}: en «co_requisites» cada código va como texto entre comillas; {_got(co_req)}.")
     co_edges += _known(declared_edges, "Corequisito", codes, errors)
-    return errors + _order_errors(prereq_edges, co_edges)
+    return _shorten(errors + _order_errors(prereq_edges, co_edges))
 
 
 def curriculum_warnings(data: Dict[str, object]) -> List[str]:
